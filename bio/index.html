@@ -89,7 +89,7 @@
   <button class="top" type="button" aria-label="Voltar ao topo">↑</button>
   <script>
     // Motion de toque: um ponto de delegação para os controles presentes na bio.
-    (()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,active=new Map(),button=document.querySelector('.top'),page=document.querySelector('.page');
+    (()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,active=new Map(),button=document.querySelector('.top'),page=document.querySelector('.page');let cursor=null;
       const updateTop=()=>button.classList.toggle('show',scrollY>120);addEventListener('scroll',updateTop,{passive:true});updateTop();
       const removeAfter=(node,ms)=>{const done=()=>node.remove();node.addEventListener('animationend',done,{once:true});setTimeout(done,ms+80)};
       const burst=(el,x,y)=>{const ripple=document.createElement('span');ripple.className='fx-ripple';ripple.style.left=x+'px';ripple.style.top=y+'px';el.append(ripple);removeAfter(ripple,600);
@@ -99,15 +99,15 @@
         el.classList.remove('spring-back');el.classList.add('is-pressed');active.set(e.pointerId,el);
         if(navigator.vibrate&&!reduced)navigator.vibrate(10);
         const r=el.getBoundingClientRect();burst(el,Math.max(0,Math.min(r.width,e.clientX-r.left)),Math.max(0,Math.min(r.height,e.clientY-r.top)));
-        if(innerWidth>700&&window.__motionCursor)window.__motionCursor.classList.add('down');
+        if(cursor)cursor.classList.add('down');
       },{passive:true});
-      const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(window.__motionCursor)window.__motionCursor.classList.remove('down')};
+      const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(cursor)cursor.classList.remove('down')};
       document.addEventListener('pointerup',release,{passive:true});document.addEventListener('pointercancel',release,{passive:true});
       document.addEventListener('click',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el)return;
         if(el.classList.contains('whatsapp')){const label=el.querySelector('strong'),original=label?.textContent;if(label)label.textContent='Abrindo...';page.classList.add('is-opening');setTimeout(()=>{if(label)label.textContent=original;page.classList.remove('is-opening')},400)}
         if(el===button)scrollTo({top:0,behavior:reduced?'auto':'smooth'});
       });
-      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){const cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);window.__motionCursor=cursor;document.addEventListener('pointermove',e=>{cursor.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%) scale(1)';cursor.classList.add('visible')},{passive:true});document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))}
+      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('visible')},{passive:true});document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))}
     })();
   </script>
 </body>
