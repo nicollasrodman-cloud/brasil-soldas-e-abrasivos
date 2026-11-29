@@ -178,6 +178,7 @@
           const dx=target.left+target.width/2-innerWidth/2,dy=target.top+target.height/2-innerHeight/2;
           introLogo.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.72)',opacity:0}],{duration:420,easing:'ease-in-out',fill:'forwards'});
           page.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,delay:260,fill:'forwards'});
+          intro.animate([{opacity:1},{opacity:0}],{duration:240,delay:420,fill:'forwards'});
           setTimeout(()=>{intro.remove();document.documentElement.classList.remove('has-intro')},720)
         },260)
       };
