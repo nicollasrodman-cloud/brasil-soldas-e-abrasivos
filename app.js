@@ -331,7 +331,14 @@ function showDetails(id) {
   $('#details-content').innerHTML=`<div class="detail-grid">${photo(p,true,selected)}<div class="detail-copy detail-copy-compact"><div class="eyebrow dark">${p.category.toUpperCase()}</div><h2>${p.name}</h2>${facts}${variantField(p,'details')}${information}<p class="detail-price"><strong>Preço e disponibilidade sob consulta.</strong></p><button class="btn yellow detail-add" data-add="${p.id}">Adicionar ao orçamento</button><button class="detail-share" data-copy-product="${p.id}"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>Copiar link do produto</button>${moreInformation}</div></div>`;
   $('#details-content').insertAdjacentHTML('beforeend',renderRelated(p));
   const wasOpen = details.open;
-  if (!wasOpen) details.showModal();
+  if (!wasOpen) {
+    details.showModal();
+    if(!reducedMotion.matches&&details.animate){
+      const box=details.getBoundingClientRect(),point=lastPointerPoint;
+      const origin=point?Math.max(0,Math.min(box.width,point.x-box.left))+'px '+Math.max(0,Math.min(box.height,point.y-box.top))+'px':'50% 50%';
+      details.animate([{opacity:.35,transform:'scale(.96)',transformOrigin:origin},{opacity:1,transform:'scale(1)',transformOrigin:origin}],{duration:250,easing:'cubic-bezier(.2,.8,.25,1)'});
+    }
+  }
   details.scrollTop=0;
   if (wasOpen) {
     const heading=$('#details-content h2');
@@ -391,15 +398,66 @@ function removeCartItem(button){
   ],{duration:240,easing:'cubic-bezier(.4,0,.2,1)'});
   animation.finished.catch(()=>{}).then(()=>{delete cart[key];save();});
 }
-// One delegated listener also covers controls created by filters and quote updates.
-document.addEventListener('click', e=>{
-  const control = e.target.closest('button,a[href]');
-  if (!control || reducedMotion.matches || !control.animate) return;
+// Delegated pointer effects cover current and dynamically rendered controls.
+const pressedControls = new WeakMap();
+let lastPointerPoint = null;
+function makePointerEffects(control, event) {
+  if (!control || reducedMotion.matches || !control.animate || control.matches('input,select,textarea')) return;
+  const bounds = control.getBoundingClientRect();
+  const x = Math.max(0, Math.min(bounds.width, event.clientX - bounds.left));
+  const y = Math.max(0, Math.min(bounds.height, event.clientY - bounds.top));
+  lastPointerPoint = {x:event.clientX,y:event.clientY};
   clickAnimations.get(control)?.cancel();
-  clickAnimations.set(control, control.animate([{scale:'.975',opacity:.88},{scale:'1',opacity:1}], {duration:170,easing:'cubic-bezier(.2,.7,.3,1)'}));
-}, {capture:true});
+  pressedControls.set(control, control.animate([{transform:'scale(1)'},{transform:'scale(.96)'}], {duration:90,fill:'forwards',easing:'ease-out'}));
+  const ripple = document.createElement('span');
+  ripple.className = 'motion-ripple';
+  ripple.style.left = x+'px';
+  ripple.style.top = y+'px';
+  control.append(ripple);
+  ripple.animate([{transform:'translate(-50%,-50%) scale(.08)',opacity:.42},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:460,easing:'ease-out'}).finished.catch(()=>{}).then(()=>ripple.remove());
+  if (control.matches('.btn,.quote-toggle,.add-product,.whatsapp-fixed,.hero-product button,[data-add],#quote-access')) {
+    const burst = document.createDocumentFragment();
+    for(let index=0;index<7;index++){
+      const particle=document.createElement('i');
+      const angle=(Math.PI*2*index/7)+(Math.random()*.18);
+      const distance=22+Math.random()*15;
+      particle.className='motion-particle';
+      particle.style.left=x+'px';particle.style.top=y+'px';
+      particle.style.setProperty('--dx',Math.cos(angle)*distance+'px');
+      particle.style.setProperty('--dy',Math.sin(angle)*distance+'px');
+      burst.append(particle);
+      particle.animate([{transform:'translate(-50%,-50%) scale(.4)',opacity:0},{transform:'translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1)',opacity:.9,offset:.28},{transform:'translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(.1)',opacity:0}],{duration:600,easing:'ease-out'}).finished.catch(()=>{}).then(()=>particle.remove());
+    }
+    control.append(burst);
+    control.classList.add('motion-shine');
+    window.setTimeout(()=>control.classList.remove('motion-shine'),520);
+    try{navigator.vibrate?.(10);}catch{}
+  }
+}
+document.addEventListener('pointerdown',event=>{
+  const control=event.target.closest('button,a[href]');
+  makePointerEffects(control,event);
+},{capture:true,passive:true});
+function releasePressedControl(event){
+  const control=event.target.closest?.('button,a[href]')||document.activeElement;
+  const press=control&&pressedControls.get(control);
+  if(!press)return;
+  press.cancel();pressedControls.delete(control);
+  clickAnimations.set(control,control.animate([{transform:'scale(.96)'},{transform:'scale(1.035)',offset:.62},{transform:'scale(1)'}],{duration:260,easing:'cubic-bezier(.2,.8,.25,1)'}));
+}
+document.addEventListener('pointerup',releasePressedControl,{capture:true,passive:true});
+document.addEventListener('pointercancel',releasePressedControl,{capture:true,passive:true});
 function openCart(){renderCart();cartDialog.showModal();}
 document.addEventListener('click',e=>{
+  const anchor=e.target.closest('a[href]');
+  if(anchor?.href.includes('wa.me')){
+    const textNode=[...anchor.childNodes].find(node=>node.nodeType===Node.TEXT_NODE&&node.textContent.trim());
+    if(textNode&&!reducedMotion.matches){const original=textNode.textContent;textNode.textContent=' Abrindo...';window.setTimeout(()=>{if(textNode.isConnected)textNode.textContent=original;},400);}
+  }
+  if(anchor?.hash&&anchor.hash.length>1){
+    const destination=document.querySelector(anchor.hash);
+    if(destination&&!reducedMotion.matches)window.setTimeout(()=>destination.animate([{opacity:.72,transform:'scale(.995)'},{opacity:1,transform:'scale(1)'}],{duration:420,easing:'ease-out'}),450);
+  }
   const b=e.target.closest('button');if(!b)return;
   if(b.dataset.brandCard){brandFilter=b.dataset.brandCard;category='Todos';brandSelect.value=brandFilter;query='';$('#search').value='';render();animateCatalog();}
   if(b.dataset.brandBack){category='Destaques';brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
@@ -467,3 +525,11 @@ if(heroArt&&heroImage&&heroName&&heroButton&&heroSlides.length>1&&!reducedMotion
   heroArt.addEventListener('focusin',()=>{heroPaused=true;});
   heroArt.addEventListener('focusout',()=>{heroPaused=false;});
 }
+
+
+// Native expandable product information receives a light reveal when opened.
+document.addEventListener('toggle',event=>{
+  const item=event.target;
+  if(item.matches?.('details.detail-more[open]')&&!reducedMotion.matches&&item.animate)
+    item.animate([{opacity:.65,transform:'translateY(-3px)'},{opacity:1,transform:'translateY(0)'}],{duration:200,easing:'ease-out'});
+},true);
