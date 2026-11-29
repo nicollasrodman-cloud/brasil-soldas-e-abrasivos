@@ -63,6 +63,7 @@
       .page.is-opening{animation:motion-fade .15s ease-out both}
       @keyframes motion-fade{to{opacity:.7}}
     }
+      .link.whatsapp.is-opening .icon svg{animation:motion-icon 400ms cubic-bezier(.2,.8,.3,1) both}@keyframes motion-icon{50%{transform:rotate(360deg) scale(.82)}}
   </style>
 </head>
 <body>
@@ -104,7 +105,7 @@
       const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(cursor)cursor.classList.remove('down')};
       document.addEventListener('pointerup',release,{passive:true});document.addEventListener('pointercancel',release,{passive:true});
       document.addEventListener('click',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el)return;
-        if(el.classList.contains('whatsapp')){const label=el.querySelector('strong'),original=label?.textContent;if(label)label.textContent='Abrindo...';page.classList.add('is-opening');setTimeout(()=>{if(label)label.textContent=original;page.classList.remove('is-opening')},400)}
+        if(el.classList.contains('whatsapp')){const label=el.querySelector('strong'),original=label?.textContent;if(label)label.textContent='Abrindo...';el.classList.add('is-opening');page.classList.add('is-opening');setTimeout(()=>{if(label)label.textContent=original;el.classList.remove('is-opening');page.classList.remove('is-opening')},400)}
         if(el===button)scrollTo({top:0,behavior:reduced?'auto':'smooth'});
       });
       if(innerWidth>700&&matchMedia('(pointer:fine)').matches){cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('visible')},{passive:true});document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))}
