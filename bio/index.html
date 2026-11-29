@@ -64,9 +64,36 @@
       @keyframes motion-fade{to{opacity:.7}}
     }
       .link.whatsapp.is-opening .icon svg{animation:motion-icon 400ms cubic-bezier(.2,.8,.3,1) both}@keyframes motion-icon{50%{transform:rotate(360deg) scale(.82)}}
+  
+    /* Entrada curta, mobile-first, usando apenas a paleta e a fonte já existentes. */
+    body{position:relative;isolation:isolate;overflow-x:hidden}
+    body:before,body:after{content:"";position:fixed;z-index:-1;width:54vw;height:54vw;max-width:360px;max-height:360px;border-radius:50%;pointer-events:none;filter:blur(38px);opacity:.22;animation:ambient-float 12s ease-in-out infinite alternate}
+    body:before{left:-22vw;top:8vh;background:radial-gradient(circle,#fff 0 26%,transparent 70%)}
+    body:after{right:-24vw;bottom:5vh;background:radial-gradient(circle,#151515 0 12%,transparent 70%);opacity:.1;animation-delay:-5s}
+    @keyframes ambient-float{to{transform:translate3d(5vw,-3vh,0) scale(1.08)}}
+    .logo{position:relative;isolation:isolate}
+    .logo:before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,transparent 0 58%,#151515 70%,#fff 83%,#f5c91a 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ring-rotate 7s linear infinite}
+    @keyframes ring-rotate{to{transform:rotate(360deg)}}
+    .logo img{animation:logo-breathe 3s ease-in-out infinite}
+    @keyframes logo-breathe{50%{transform:scale(1.035)}}
+    .intro{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#f5c91a;pointer-events:none}
+    .intro.is-active{display:grid}
+    .intro-logo{position:absolute;left:50%;top:50%;width:120px;height:120px;padding:14px;border:3px solid #151515;border-radius:50%;background:#fff;transform:translate(-50%,-50%);overflow:hidden}
+    .intro-logo img{width:100%;height:100%;object-fit:contain}
+    .intro-logo:after{content:"";position:absolute;inset:-60% auto -60% -45%;width:36%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,#ffffffd9,transparent);animation:intro-shine .65s ease-out .18s both}
+    @keyframes intro-shine{to{transform:translateX(560%) rotate(20deg)}}
+    .has-intro .page{opacity:0}
+    .links .link{will-change:transform,opacity}
+    @media(prefers-reduced-motion:reduce){
+      body:before,body:after,.logo:before,.logo img,.intro-logo:after{animation:none!important}
+      .has-intro .page{opacity:1}
+      .intro{display:none!important}
+    }
+
   </style>
 </head>
 <body>
+  <div class="intro" id="intro" aria-hidden="true"><div class="intro-logo"><img src="../assets/logo.webp" width="460" height="225" fetchpriority="high" alt=""></div></div>
   <main class="page" id="top">
     <header class="brand">
       <div class="logo"><img src="../assets/logo.webp" width="460" height="225" alt="Brasil Soldas e Abrasivos"></div>
@@ -89,41 +116,89 @@
   </main>
   <button class="top" type="button" aria-label="Voltar ao topo">↑</button>
   <script>
-    // Motion de toque: um ponto de delegação para os controles presentes na bio.
-    (()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,active=new Map(),button=document.querySelector('.top'),page=document.querySelector('.page');let cursor=null;
-      const updateTop=()=>button.classList.toggle('show',scrollY>120);addEventListener('scroll',updateTop,{passive:true});updateTop();
+    // Motion da bio: mantém links utilizáveis e inicia a intro sem esperar pelo GSAP.
+    (()=>{
+      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const page=document.querySelector('.page'),intro=document.querySelector('#intro'),introLogo=document.querySelector('.intro-logo');
+      const topButton=document.querySelector('.top');
+      const active=new Map();
+      let cursor=null;
+      const updateTop=()=>topButton.classList.toggle('show',scrollY>120);
+      addEventListener('scroll',updateTop,{passive:true});updateTop();
+
       const removeAfter=(node,ms)=>{const done=()=>node.remove();node.addEventListener('animationend',done,{once:true});setTimeout(done,ms+80)};
-      const burst=(el,x,y)=>{const ripple=document.createElement('span');ripple.className='fx-ripple';ripple.style.left=x+'px';ripple.style.top=y+'px';el.append(ripple);removeAfter(ripple,600);
+      const burst=(el,x,y)=>{
+        const ripple=document.createElement('span');ripple.className='fx-ripple';ripple.style.left=x+'px';ripple.style.top=y+'px';el.append(ripple);removeAfter(ripple,600);
         for(let i=0;i<9;i++){const p=document.createElement('span'),a=(Math.PI*2*i/9)-Math.PI/2,d=26+(i%3)*9;p.className='fx-particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');el.append(p);removeAfter(p,600)}
-        const shine=document.createElement('span');shine.className='fx-shine';el.append(shine);removeAfter(shine,360)};
-      document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el||el.matches(':disabled,[aria-disabled="true"]'))return;
+        const shine=document.createElement('span');shine.className='fx-shine';el.append(shine);removeAfter(shine,360)
+      };
+      document.addEventListener('pointerdown',e=>{
+        const el=e.target.closest('a,button,[role="button"]');if(!el||el.matches(':disabled,[aria-disabled="true"]'))return;
         el.classList.remove('spring-back');el.classList.add('is-pressed');active.set(e.pointerId,el);
-        if(navigator.vibrate&&!reduced)navigator.vibrate(10);
+        try{if(navigator.vibrate&&!reduced)navigator.vibrate(10)}catch{}
         const r=el.getBoundingClientRect();burst(el,Math.max(0,Math.min(r.width,e.clientX-r.left)),Math.max(0,Math.min(r.height,e.clientY-r.top)));
-        if(cursor)cursor.classList.add('down');
+        if(cursor)cursor.classList.add('down')
       },{passive:true});
       const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(cursor)cursor.classList.remove('down')};
       document.addEventListener('pointerup',release,{passive:true});document.addEventListener('pointercancel',release,{passive:true});
-      document.addEventListener('click',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el)return;
-        if(el.classList.contains('whatsapp')){
-          const label=el.querySelector('strong'),original=label?.textContent,destination=el.href;
-          if(label)label.textContent='Abrindo...';
-          el.classList.add('is-opening');page.classList.add('is-opening');
-          const plainClick=e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
-          let popup=null;
-          if(el.target==='_blank'&&plainClick){e.preventDefault();try{popup=window.open('about:blank','_blank');if(popup)popup.opener=null}catch{}}
-          setTimeout(()=>{
-            if(label)label.textContent=original;
-            el.classList.remove('is-opening');page.classList.remove('is-opening');
-            if(el.target==='_blank'&&plainClick){
-              if(popup){try{popup.location.replace(destination)}catch{window.location.assign(destination)}}
-              else window.location.assign(destination);
-            }
-          },400);
-        }
-        if(el===button)scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+
+      document.addEventListener('click',e=>{
+        const el=e.target.closest('a,button,[role="button"]');if(!el)return;
+        if(el===topButton){scrollTo({top:0,behavior:reduced?'auto':'smooth'});return}
+        if(el.tagName!=='A'||!el.href||el.href.startsWith(location.origin+'#'))return;
+        const plainClick=e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
+        if(!plainClick)return;
+        e.preventDefault();
+        const isWhatsApp=el.classList.contains('whatsapp'),label=el.querySelector('strong'),original=label?.textContent,destination=el.href,delay=isWhatsApp?400:250;
+        if(isWhatsApp&&label)label.textContent='Abrindo...';
+        el.classList.add('is-opening');page.classList.add('is-opening');
+        let popup=null;
+        if(el.target==='_blank'){try{popup=window.open('about:blank','_blank');if(popup)popup.opener=null}catch{}}
+        setTimeout(()=>{
+          if(label)label.textContent=original;
+          el.classList.remove('is-opening');page.classList.remove('is-opening');
+          if(el.target==='_blank'){
+            if(popup){try{popup.location.replace(destination)}catch{location.assign(destination)}}
+            else location.assign(destination)
+          }else location.assign(destination)
+        },delay)
       });
-      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('visible')},{passive:true});document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))}
+
+      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){
+        cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);
+        document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('visible')},{passive:true});
+        document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))
+      }
+
+      const revealWithoutGsap=()=>{
+        document.documentElement.classList.add('has-intro');intro.classList.add('is-active');
+        const target=document.querySelector('.logo').getBoundingClientRect();
+        introLogo.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.82)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:240,fill:'forwards'});
+        setTimeout(()=>{
+          const dx=target.left+target.width/2-innerWidth/2,dy=target.top+target.height/2-innerHeight/2;
+          introLogo.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.72)',opacity:0}],{duration:420,easing:'ease-in-out',fill:'forwards'});
+          page.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,delay:260,fill:'forwards'});
+          setTimeout(()=>{intro.remove();document.documentElement.classList.remove('has-intro')},720)
+        },260)
+      };
+      const runWithGsap=gsap=>{
+        const target=document.querySelector('.logo').getBoundingClientRect(),start=introLogo.getBoundingClientRect();
+        document.documentElement.classList.add('has-intro');intro.classList.add('is-active');
+        const tl=gsap.timeline({defaults:{ease:'power2.out'}});
+        tl.fromTo(introLogo,{autoAlpha:0,scale:.84},{autoAlpha:1,scale:1,duration:.28})
+          .to(introLogo,{x:target.left+target.width/2-(start.left+start.width/2),y:target.top+target.height/2-(start.top+start.height/2),scale:target.width/start.width,duration:.42,ease:'power2.inOut'})
+          .to(intro,{autoAlpha:0,duration:.2,onComplete:()=>{intro.remove();document.documentElement.classList.remove('has-intro')}},'-=.04')
+          .fromTo(page,{autoAlpha:0,y:10},{autoAlpha:1,y:0,duration:.24},'<')
+          .fromTo('.brand h1,.links .link',{autoAlpha:0,y:15,scale:.98},{autoAlpha:1,y:0,scale:1,duration:.32,stagger:.09,ease:'back.out(1.35)'},'<')
+          .to('.icon',{scale:1.08,duration:.16,stagger:.07,yoyo:true,repeat:1,ease:'back.out(2)'},'<+.24');
+        gsap.to('.logo img',{scale:1.035,duration:2.6,repeat:-1,yoyo:true,ease:'sine.inOut'});
+        gsap.to('.link.whatsapp',{opacity:.9,duration:1.4,repeat:-1,yoyo:true,ease:'sine.inOut'});
+      };
+      if(reduced){intro.remove();page.style.opacity='1';return}
+      const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';script.async=true;
+      let started=false;const start=(gsap)=>{if(started)return;started=true;gsap?runWithGsap(gsap):revealWithoutGsap()};
+      script.onload=()=>start(window.gsap);script.onerror=()=>start(null);document.head.append(script);
+      setTimeout(()=>start(window.gsap||null),260)
     })();
   </script>
 </body>
