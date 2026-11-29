@@ -199,7 +199,7 @@
       const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';script.async=true;
       let started=false;const start=(gsap)=>{if(started)return;started=true;gsap?runWithGsap(gsap):revealWithoutGsap()};
       script.onload=()=>start(window.gsap);script.onerror=()=>start(null);document.head.append(script);
-      setTimeout(()=>start(window.gsap||null),260)
+      setTimeout(()=>start(window.gsap||null),520)
     })();
   </script>
 </body>
