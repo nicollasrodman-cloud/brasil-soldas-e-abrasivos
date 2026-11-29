@@ -193,7 +193,6 @@
           .fromTo('.brand h1,.links .link',{autoAlpha:0,y:15,scale:.98},{autoAlpha:1,y:0,scale:1,duration:.32,stagger:.09,ease:'back.out(1.35)'},'<')
           .to('.icon',{scale:1.08,duration:.16,stagger:.07,yoyo:true,repeat:1,ease:'back.out(2)'},'<+.24');
         gsap.to('.logo img',{scale:1.035,duration:2.6,repeat:-1,yoyo:true,ease:'sine.inOut'});
-        gsap.to('.link.whatsapp',{opacity:.9,duration:1.4,repeat:-1,yoyo:true,ease:'sine.inOut'});
       };
       if(reduced){intro.remove();page.style.opacity='1';return}
       const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';script.async=true;
