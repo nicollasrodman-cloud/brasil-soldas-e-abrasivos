@@ -550,3 +550,6 @@ dialog[open]{animation:motionDialogIn .25s cubic-bezier(.2,.8,.25,1)}
 @media(pointer:fine){
  body{cursor:auto}
 }
+
+/* Preserve the existing close control placement while it receives motion feedback. */
+button.close{position:absolute}
