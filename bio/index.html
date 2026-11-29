@@ -38,6 +38,31 @@
     .top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
     @media(min-width:700px){.page{padding-top:48px}.brand{margin-bottom:32px}.logo{width:130px;height:130px}.logo img{width:98px;height:98px}.link{min-height:72px;padding-inline:20px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  
+    :root{--motion-press-scale:.96;--motion-ripple-duration:600ms;--motion-burst-duration:600ms;--motion-shine-duration:360ms}
+    .link,.top{overflow:hidden;isolation:isolate;touch-action:manipulation}
+    .link.is-pressed,.top.is-pressed{transform:scale(var(--motion-press-scale))}
+    .link.spring-back,.top.spring-back{animation:motion-spring 360ms cubic-bezier(.2,.9,.25,1.35) both}
+    @keyframes motion-spring{0%{transform:scale(var(--motion-press-scale))}68%{transform:scale(1.035)}100%{transform:scale(1)}}
+    .fx-ripple{position:absolute;z-index:0;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.58);pointer-events:none;transform:scale(0);animation:motion-ripple var(--motion-ripple-duration) ease-out forwards}
+    @keyframes motion-ripple{to{transform:scale(22);opacity:0}}
+    .fx-particle{position:absolute;z-index:1;width:6px;height:6px;border-radius:2px;background:#f5c91a;pointer-events:none;animation:motion-burst var(--motion-burst-duration) cubic-bezier(.15,.65,.3,1) forwards}
+    .link.whatsapp .fx-particle{background:#fff}
+    @keyframes motion-burst{to{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(140deg);opacity:0}}
+    .fx-shine{position:absolute;z-index:2;top:-70%;bottom:-70%;left:-45%;width:28%;pointer-events:none;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);animation:motion-shine var(--motion-shine-duration) ease-out forwards}
+    @keyframes motion-shine{to{transform:translateX(620%) rotate(20deg);opacity:0}}
+    .page.is-opening{animation:motion-page-exit 400ms ease-out both}
+    @keyframes motion-page-exit{to{opacity:.62;transform:scale(.99)}}
+    .motion-cursor{display:none;position:fixed;z-index:100;left:0;top:0;width:20px;height:20px;border:2px solid rgba(21,21,21,.72);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(1);transition:transform 140ms ease,opacity 120ms ease}
+    .motion-cursor.visible{opacity:1}
+    .motion-cursor.down{transform:translate(-50%,-50%) scale(.62)}
+    @media(hover:hover) and (pointer:fine){.motion-cursor{display:block}}
+    @media(prefers-reduced-motion:reduce){
+      .link.is-pressed,.top.is-pressed{opacity:.78;transform:none}
+      .link.spring-back,.top.spring-back,.fx-particle,.fx-shine,.fx-ripple{animation-duration:.01ms}
+      .page.is-opening{animation:motion-fade .15s ease-out both}
+      @keyframes motion-fade{to{opacity:.7}}
+    }
   </style>
 </head>
 <body>
@@ -63,7 +88,27 @@
   </main>
   <button class="top" type="button" aria-label="Voltar ao topo">↑</button>
   <script>
-    (()=>{const button=document.querySelector('.top'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;const update=()=>button.classList.toggle('show',scrollY>120);addEventListener('scroll',update,{passive:true});update();button.addEventListener('click',()=>scrollTo({top:0,behavior:reduced?'auto':'smooth'}))})();
+    // Motion de toque: um ponto de delegação para os controles presentes na bio.
+    (()=>{const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches,active=new Map(),button=document.querySelector('.top'),page=document.querySelector('.page');
+      const updateTop=()=>button.classList.toggle('show',scrollY>120);addEventListener('scroll',updateTop,{passive:true});updateTop();
+      const removeAfter=(node,ms)=>{const done=()=>node.remove();node.addEventListener('animationend',done,{once:true});setTimeout(done,ms+80)};
+      const burst=(el,x,y)=>{const ripple=document.createElement('span');ripple.className='fx-ripple';ripple.style.left=x+'px';ripple.style.top=y+'px';el.append(ripple);removeAfter(ripple,600);
+        for(let i=0;i<9;i++){const p=document.createElement('span'),a=(Math.PI*2*i/9)-Math.PI/2,d=26+(i%3)*9;p.className='fx-particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');el.append(p);removeAfter(p,600)}
+        const shine=document.createElement('span');shine.className='fx-shine';el.append(shine);removeAfter(shine,360)};
+      document.addEventListener('pointerdown',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el||el.matches(':disabled,[aria-disabled="true"]'))return;
+        el.classList.remove('spring-back');el.classList.add('is-pressed');active.set(e.pointerId,el);
+        if(navigator.vibrate&&!reduced)navigator.vibrate(10);
+        const r=el.getBoundingClientRect();burst(el,Math.max(0,Math.min(r.width,e.clientX-r.left)),Math.max(0,Math.min(r.height,e.clientY-r.top)));
+        if(innerWidth>700&&window.__motionCursor)window.__motionCursor.classList.add('down');
+      },{passive:true});
+      const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(window.__motionCursor)window.__motionCursor.classList.remove('down')};
+      document.addEventListener('pointerup',release,{passive:true});document.addEventListener('pointercancel',release,{passive:true});
+      document.addEventListener('click',e=>{const el=e.target.closest('a,button,[role="button"]');if(!el)return;
+        if(el.classList.contains('whatsapp')){const label=el.querySelector('strong'),original=label?.textContent;if(label)label.textContent='Abrindo...';page.classList.add('is-opening');setTimeout(()=>{if(label)label.textContent=original;page.classList.remove('is-opening')},400)}
+        if(el===button)scrollTo({top:0,behavior:reduced?'auto':'smooth'});
+      });
+      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){const cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);window.__motionCursor=cursor;document.addEventListener('pointermove',e=>{cursor.style.transform='translate('+e.clientX+'px,'+e.clientY+'px) translate(-50%,-50%) scale(1)';cursor.classList.add('visible')},{passive:true});document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))}
+    })();
   </script>
 </body>
 </html>
