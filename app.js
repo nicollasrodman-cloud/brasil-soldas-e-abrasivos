@@ -413,6 +413,9 @@ function makePointerEffects(control, event) {
   ripple.className = 'motion-ripple';
   ripple.style.left = x+'px';
   ripple.style.top = y+'px';
+  const rippleSize = Math.max(bounds.width,bounds.height)*2;
+  ripple.style.width = rippleSize+'px';
+  ripple.style.height = rippleSize+'px';
   control.append(ripple);
   ripple.animate([{transform:'translate(-50%,-50%) scale(.08)',opacity:.42},{transform:'translate(-50%,-50%) scale(1)',opacity:0}],{duration:460,easing:'ease-out'}).finished.catch(()=>{}).then(()=>ripple.remove());
   if (control.matches('.btn,.quote-toggle,.add-product,.whatsapp-fixed,.hero-product button,[data-add],#quote-access')) {
