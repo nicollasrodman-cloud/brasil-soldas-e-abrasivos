@@ -524,32 +524,3 @@ nav .active:after{bottom:18px}
 }
 
 .quote-toggle,.whatsapp-fixed{border-radius:14px}
-
-/* Lightweight click and touch feedback; existing layout, colors and copy stay intact. */
-:root{--motion-ripple-duration:460ms;--motion-burst-duration:600ms;--motion-shine-duration:520ms}
-button,a[href]{position:relative}
-.motion-ripple,.motion-particle{position:absolute;pointer-events:none;z-index:4}
-.motion-ripple{width:28px;height:28px;border-radius:50%;background:currentColor;opacity:0;mix-blend-mode:soft-light}
-.motion-particle{width:5px;height:5px;border-radius:50%;background:var(--yellow);box-shadow:0 0 7px #f5cb1966}
-.motion-shine{overflow:hidden}
-.motion-shine:before{content:"";position:absolute;inset:-60% auto -60% -45%;width:28%;background:linear-gradient(90deg,transparent,#ffffff8a,transparent);transform:translateX(-180%) skewX(-18deg);pointer-events:none;z-index:5;animation:motionShine var(--motion-shine-duration) ease-out}
-@keyframes motionShine{to{transform:translateX(650%) skewX(-18deg)}}
-.filters button,.brand-filter-label select,.search{transition:opacity .18s,transform .22s}
-.product-card{transform-origin:center}
-.product-image .product-photo{transition:transform .28s cubic-bezier(.2,.8,.25,1)}
-.product-image:active .product-photo{transform:scale(.985)}
-dialog[open]{animation:motionDialogIn .25s cubic-bezier(.2,.8,.25,1)}
-@keyframes motionDialogIn{from{opacity:.35;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
-.detail-more[open]>summary{transition:transform .2s}
-.detail-more[open]>summary:active{transform:scale(.99)}
-@media(prefers-reduced-motion:reduce){
- .motion-ripple,.motion-particle,.motion-shine:before{display:none!important}
- dialog[open]{animation:none}
- .product-image .product-photo{transition:opacity .15s}
-}
-@media(pointer:fine){
- body{cursor:auto}
-}
-
-/* Preserve the existing close control placement while it receives motion feedback. */
-button.close{position:absolute}
