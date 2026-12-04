@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="pt-BR">
-<script>document.documentElement.classList.add('js')</script>
+<script>document.documentElement.classList.add('js');setTimeout(function(){document.documentElement.classList.remove('js')},3000)</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -125,8 +125,22 @@
     .toast.show{transform:translate(-50%,0)}
 
     /* entrada rápida — não bloqueia o clique */
-    .js .rv{animation:rv .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
-    @keyframes rv{from{opacity:0;transform:translateY(10px)}}
+    /* ===== Motion de abertura ===== */
+    .js body:before{animation:bg-in 1.4s cubic-bezier(.2,.7,.2,1) backwards}
+    @keyframes bg-in{from{transform:scale(1.14);filter:blur(10px) brightness(1.15)}}
+    .js .rv{animation:rv .7s cubic-bezier(.2,.9,.25,1.15) backwards;animation-delay:calc(var(--i,0)*70ms + 120ms)}
+    @keyframes rv{from{opacity:0;transform:translateY(26px) scale(.96);filter:blur(8px)}}
+    .js .logo.rv{animation:logo-in .9s cubic-bezier(.2,1.1,.3,1.25) backwards .1s}
+    @keyframes logo-in{0%{opacity:0;transform:scale(.55) rotate(-12deg);filter:blur(10px)}60%{opacity:1;filter:blur(0)}}
+    .js .link.rv{animation-name:link-in;animation-duration:.8s}
+    @keyframes link-in{from{opacity:0;transform:translateY(34px) scale(.92);filter:blur(10px)}}
+    /* reflexo que atravessa cada botão de vidro ao entrar */
+    .link .sheen{position:absolute;z-index:3;top:-60%;bottom:-60%;left:-40%;width:28%;pointer-events:none;transform:rotate(18deg);opacity:0;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.75),transparent)}
+    .js .link .sheen{animation:sheen 1s ease-out backwards;animation-delay:calc(var(--i,0)*70ms + 650ms)}
+    @keyframes sheen{0%{left:-40%;opacity:1}100%{left:135%;opacity:1}}
+    .js .brands li{animation:pop .55s cubic-bezier(.2,1.2,.3,1.3) backwards;animation-delay:calc(var(--b,0)*45ms + 1150ms)}
+    @keyframes pop{from{opacity:0;transform:scale(.6)}}
 
     .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
     :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
@@ -192,65 +206,64 @@
       <p class="tag rv" style="--i:3">Soldagem, eletrodos, abrasivos, ferramentas e compressores em São Luís.</p>
       <div class="chips rv" style="--i:4">
         <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Tirirical · São Luís – MA</span>
-        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 9 18l-5-5"/></svg>ESAB · Bosch · Chiaperini</span>
       </div>
     </header>
 
     <nav class="links" aria-label="Links principais">
-      <a class="link wa rv" style="--i:5" id="mainWa" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener">
+      <a class="link wa rv" style="--i:5" id="mainWa" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2Zm0 18.1c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7.1 3.9Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg></span>
         <span class="txt"><strong>Chamar no WhatsApp</strong><small>(98) 99965-3838</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
-      <a class="link rv" style="--i:6" href="/#catalogo">
+      <a class="link rv" style="--i:6" href="/#catalogo"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
         <span class="txt"><strong>Catálogo de produtos</strong><small>152 itens com fotos e modelos</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
-      <a class="link rv" style="--i:7" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20quero%20um%20or%C3%A7amento.%20Preciso%20de%3A%20" target="_blank" rel="noopener">
+      <a class="link rv" style="--i:7" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20quero%20um%20or%C3%A7amento.%20Preciso%20de%3A%20" target="_blank" rel="noopener"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
         <span class="txt"><strong>Pedir orçamento</strong><small>Envie a lista e receba os valores</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
-      <a class="link rv" style="--i:8" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener">
+      <a class="link rv" style="--i:8" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
         <span class="txt"><strong>Como chegar</strong><small>Tirirical · São Luís – MA</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
-      <a class="link rv" style="--i:9" href="https://www.instagram.com/brasilsoldaseabrasivos/" target="_blank" rel="noopener">
+      <a class="link rv" style="--i:9" href="https://www.instagram.com/brasilsoldaseabrasivos/" target="_blank" rel="noopener"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></span>
         <span class="txt"><strong>Instagram</strong><small>@brasilsoldaseabrasivos</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
-      <a class="link rv" style="--i:10" href="mailto:vendas.brasilsoldas@gmail.com?subject=Contato%20pelo%20site">
+      <a class="link rv" style="--i:10" href="mailto:vendas.brasilsoldas@gmail.com?subject=Contato%20pelo%20site"><i class="sheen" aria-hidden="true"></i>
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
         <span class="txt"><strong>E-mail</strong><small>vendas.brasilsoldas@gmail.com</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
     </nav>
 
-    <section class="brand-panel" aria-labelledby="h-brands">
+    <section class="brand-panel rv" style="--i:11" aria-labelledby="h-brands">
       <div class="sec-h"><h2 id="h-brands">Marcas que trabalhamos</h2></div>
       <ul class="brands">
-        <li><img src="/assets/brands/esab.webp" alt="ESAB" loading="lazy"></li>
-        <li><img src="/assets/brands/bosch.svg" alt="Bosch" loading="lazy"></li>
-        <li><img src="/assets/brands/vonder.png" alt="Vonder" loading="lazy"></li>
-        <li><img src="/assets/brands/gedore.png" alt="Gedore" loading="lazy"></li>
-        <li><img src="/assets/brands/starrett.webp" alt="Starrett" loading="lazy"></li>
-        <li><img src="/assets/brands/loctite.webp" alt="Loctite" loading="lazy"></li>
-        <li class="dark"><img src="/assets/brands/lonax.webp" alt="Lonax" loading="lazy"></li>
-        <li><img src="/assets/brands/carbografite.png" alt="Carbografite" loading="lazy"></li>
-        <li><img src="/assets/brands/condor.png" alt="Condor" loading="lazy"></li>
-        <li><img src="/assets/brands/baden.svg" alt="Baden" loading="lazy"></li>
+        <li style="--b:1"><img src="/assets/brands/esab.webp" alt="ESAB" loading="lazy"></li>
+        <li style="--b:2"><img src="/assets/brands/bosch.svg" alt="Bosch" loading="lazy"></li>
+        <li style="--b:3"><img src="/assets/brands/vonder.png" alt="Vonder" loading="lazy"></li>
+        <li style="--b:4"><img src="/assets/brands/gedore.png" alt="Gedore" loading="lazy"></li>
+        <li style="--b:5"><img src="/assets/brands/starrett.webp" alt="Starrett" loading="lazy"></li>
+        <li style="--b:6"><img src="/assets/brands/loctite.webp" alt="Loctite" loading="lazy"></li>
+        <li style="--b:7" class="dark"><img src="/assets/brands/lonax.webp" alt="Lonax" loading="lazy"></li>
+        <li style="--b:8"><img src="/assets/brands/carbografite.png" alt="Carbografite" loading="lazy"></li>
+        <li style="--b:9"><img src="/assets/brands/condor.png" alt="Condor" loading="lazy"></li>
+        <li style="--b:10"><img src="/assets/brands/baden.svg" alt="Baden" loading="lazy"></li>
       </ul>
     </section>
 
-    <footer>
+    <footer class="rv" style="--i:12">
       © <span id="y">2026</span> Brasil Soldas e Abrasivos<br>
       <a href="/">brasilsoldaseabrasivos.com.br</a>
     </footer>
