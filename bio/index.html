@@ -12,11 +12,12 @@
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:title" content="Brasil Soldas e Abrasivos | São Luís – MA">
-  <meta property="og:description" content="WhatsApp, catálogo com 129 produtos e localização da loja.">
+  <meta property="og:description" content="WhatsApp, catálogo com 152 produtos e localização da loja.">
   <meta property="og:image" content="https://brasilsoldaseabrasivos.com.br/assets/logo.webp">
   <meta property="og:url" content="https://brasilsoldaseabrasivos.com.br/bio/">
   <link rel="icon" href="/assets/logo.webp" type="image/webp">
   <link rel="preload" as="image" href="/assets/logo.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="/assets/bio-fundo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
@@ -43,14 +44,15 @@
     }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;min-width:320px;min-height:100svh;background:var(--y);overflow-x:hidden}
-    body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-      background:radial-gradient(120% 60% at 50% -10%,var(--y2) 0,transparent 60%),
-                 repeating-linear-gradient(135deg,transparent 0 22px,rgba(21,21,21,.035) 22px 23px)}
+    body{margin:0;min-width:320px;min-height:100svh;background:transparent;overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:var(--y) url(/assets/bio-fundo.jpg) center top/cover no-repeat}
+    body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:radial-gradient(75% 55% at 50% 30%,rgba(245,201,26,.55) 0,rgba(245,201,26,0) 70%),
+                 linear-gradient(180deg,rgba(245,201,26,.25) 0,rgba(245,201,26,0) 30%,rgba(245,201,26,0) 70%,rgba(245,201,26,.35) 100%)}
     a{color:inherit}
     img{display:block;max-width:100%}
     svg{display:block}
-    .wrap{width:min(100% - 32px,500px);margin:0 auto;padding:14px 0 calc(110px + env(safe-area-inset-bottom))}
+    .wrap{width:min(100% - 32px,500px);margin:0 auto;padding:14px 0 calc(92px + env(safe-area-inset-bottom))}
 
     /* barra superior */
     .bar{display:flex;justify-content:flex-end;height:44px}
@@ -64,10 +66,10 @@
     .logo img{width:94px;height:auto}
     .logo:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px dashed rgba(21,21,21,.35);animation:spin 26s linear infinite}
     @keyframes spin{to{transform:rotate(360deg)}}
-    h1{margin:0;font-size:clamp(26px,7.4vw,33px);line-height:.98;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
-    .tag{margin:10px auto 0;max-width:30ch;font-size:15px;line-height:1.35;font-weight:500;color:var(--ink2)}
+    h1{margin:0;text-shadow:0 2px 0 rgba(255,255,255,.55);font-size:clamp(26px,7.4vw,33px);line-height:.98;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
+    .tag{margin:10px auto 0;max-width:30ch;font-size:15px;line-height:1.35;font-weight:600;color:var(--ink)}
     .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
-    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1.5px solid var(--ink);border-radius:99px;background:rgba(255,255,255,.55);font-size:12.5px;font-weight:700;letter-spacing:.01em}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1.5px solid var(--ink);border-radius:99px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);font-size:12.5px;font-weight:700;letter-spacing:.01em}
     .chip svg{width:14px;height:14px}
 
     /* links */
@@ -94,38 +96,23 @@
     @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(184,255,207,0)}100%{box-shadow:0 0 0 0 rgba(184,255,207,0)}}
 
     /* seções */
-    section{margin-top:34px}
+    section{margin-top:28px}
     .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
     h2{margin:0;font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
     .sec-h a{font-size:13px;font-weight:800;text-underline-offset:3px}
 
-    .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-    .cat{display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:14px;background:var(--paper);text-decoration:none;overflow:hidden;box-shadow:0 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-    .cat:active{transform:translateY(3px);box-shadow:none}
-    @media(hover:hover){.cat:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}}
-    .cat figure{position:relative;margin:0;aspect-ratio:4/3;background:#fff;border-bottom:2px solid var(--ink);overflow:hidden}
-    .cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .3s ease}
-    @media(hover:hover){.cat:hover img{transform:scale(1.05)}}
-    .cat span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 11px 10px;font-size:14px;font-weight:800;line-height:1.1}
-    .cat em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--y)}
 
     .brands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
     .brands li{list-style:none;aspect-ratio:4/3;display:grid;place-items:center;padding:7px;min-width:0;border:1.5px solid rgba(21,21,21,.85);border-radius:10px;background:var(--paper)}
     .brands img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain}
     .brands{margin:0;padding:0}
     .brands li.dark{background:var(--ink)}
+    .brand-panel{padding:16px 14px 14px;border:2px solid var(--ink);border-radius:var(--r);background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:var(--shadow)}
+    .brand-panel .sec-h{justify-content:center;margin-bottom:12px}
+    .brand-panel .brands li{border-color:rgba(21,21,21,.18);box-shadow:0 1px 0 rgba(21,21,21,.12)}
 
-    .visit{border:2px solid var(--ink);border-radius:var(--r);background:var(--ink);color:#fff;padding:18px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
-    .visit h2{color:var(--y)}
-    .addr{margin:10px 0 2px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
-    .addr-sub{margin:0;font-size:14px;color:#cfccc2;line-height:1.4}
-    .row{display:flex;gap:8px;margin-top:16px}
-    .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:2px solid var(--y);border-radius:12px;background:var(--y);color:var(--ink);font:800 14px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-    .btn.ghost{background:transparent;color:var(--y)}
-    .btn:active{transform:scale(.97)}
-    .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 
-    footer{margin-top:30px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+    footer{margin-top:24px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--ink);font-weight:500}
     footer a{font-weight:700}
 
     /* WhatsApp fixo */
@@ -178,7 +165,7 @@
 
       <a class="link rv" style="--i:6" href="/#catalogo">
         <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
-        <span class="txt"><strong>Catálogo de produtos</strong><small>129 itens com fotos e modelos</small></span>
+        <span class="txt"><strong>Catálogo de produtos</strong><small>152 itens com fotos e modelos</small></span>
         <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
 
@@ -207,19 +194,7 @@
       </a>
     </nav>
 
-    <section aria-labelledby="h-cats">
-      <div class="sec-h"><h2 id="h-cats">O que você encontra</h2><a href="/#catalogo">Ver tudo</a></div>
-      <div class="cats">
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-mig-galzer-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Soldagem <em>15</em></span></a>
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-esab18-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Eletrodos <em>ESAB</em></span></a>
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/discos-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Abrasivos <em>13</em></span></a>
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-me516-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Consumíveis <em>45</em></span></a>
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/compressor-g3-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Compressores <em>7</em></span></a>
-        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-gav3200-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Ferramentas <em>19</em></span></a>
-      </div>
-    </section>
-
-    <section aria-labelledby="h-brands">
+    <section class="brand-panel" aria-labelledby="h-brands">
       <div class="sec-h"><h2 id="h-brands">Marcas que trabalhamos</h2></div>
       <ul class="brands">
         <li><img src="/assets/brands/esab.webp" alt="ESAB" loading="lazy"></li>
@@ -233,18 +208,6 @@
         <li><img src="/assets/brands/condor.png" alt="Condor" loading="lazy"></li>
         <li><img src="/assets/brands/baden.svg" alt="Baden" loading="lazy"></li>
       </ul>
-    </section>
-
-    <section aria-labelledby="h-visit">
-      <div class="visit">
-        <h2 id="h-visit">Visite a loja</h2>
-        <p class="addr">Av. Lourenço Vieira da Silva, 886</p>
-        <p class="addr-sub">Tirirical · São Luís – MA · Na ECOFORTE<br>CEP 65055-378</p>
-        <div class="row">
-          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8Z"/></svg>Ver no mapa</a>
-          <button class="btn ghost" type="button" id="copyAddr"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar</button>
-        </div>
-      </div>
     </section>
 
     <footer>
@@ -273,9 +236,6 @@
         const data={title:'Brasil Soldas e Abrasivos',text:'WhatsApp, catálogo e localização da Brasil Soldas e Abrasivos',url:'https://brasilsoldaseabrasivos.com.br/bio/'};
         if(navigator.share){try{await navigator.share(data)}catch{}return}
         if(await copy(data.url))toast('Link copiado');
-      });
-      $('#copyAddr').addEventListener('click',async()=>{
-        if(await copy('Av. Lourenço Vieira da Silva, 886 – Tirirical, São Luís – MA, 65055-378'))toast('Endereço copiado');
       });
 
       // WhatsApp fixo aparece quando o botão principal sai da tela
