@@ -1,204 +1,292 @@
 <!doctype html>
 <html lang="pt-BR">
+<script>document.documentElement.classList.add('js')</script>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f5c91a">
-  <meta name="description" content="Links oficiais da Brasil Soldas e Abrasivos em São Luís: WhatsApp, site e localização da loja.">
+  <title>Brasil Soldas e Abrasivos | Links oficiais · São Luís – MA</title>
+  <meta name="description" content="Brasil Soldas e Abrasivos em São Luís – MA: soldagem, eletrodos, abrasivos, ferramentas e compressores. Fale pelo WhatsApp, veja o catálogo e encontre a loja.">
+  <link rel="canonical" href="https://brasilsoldaseabrasivos.com.br/bio/">
+  <meta name="robots" content="index,follow">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Brasil Soldas e Abrasivos | São Luís">
-  <meta property="og:description" content="WhatsApp, site oficial e localização da Brasil Soldas e Abrasivos.">
+  <meta property="og:locale" content="pt_BR">
+  <meta property="og:title" content="Brasil Soldas e Abrasivos | São Luís – MA">
+  <meta property="og:description" content="WhatsApp, catálogo com 129 produtos e localização da loja.">
   <meta property="og:image" content="https://brasilsoldaseabrasivos.com.br/assets/logo.webp">
   <meta property="og:url" content="https://brasilsoldaseabrasivos.com.br/bio/">
-  <title>Brasil Soldas e Abrasivos | Links oficiais</title>
+  <link rel="icon" href="/assets/logo.webp" type="image/webp">
+  <link rel="preload" as="image" href="/assets/logo.webp" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800;9..40,900&display=swap" rel="stylesheet">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"HardwareStore",
+    "name":"Brasil Soldas e Abrasivos",
+    "url":"https://brasilsoldaseabrasivos.com.br/",
+    "logo":"https://brasilsoldaseabrasivos.com.br/assets/logo.webp",
+    "image":"https://brasilsoldaseabrasivos.com.br/assets/logo.webp",
+    "telephone":"+55 98 99965-3838",
+    "email":"vendas.brasilsoldas@gmail.com",
+    "address":{"@type":"PostalAddress","streetAddress":"Av. Lourenço Vieira da Silva, 886 – Tirirical","addressLocality":"São Luís","addressRegion":"MA","postalCode":"65055-378","addressCountry":"BR"},
+    "sameAs":["https://www.instagram.com/brasilsoldaseabrasivos/"]
+  }
+  </script>
   <style>
-    :root{font-family:'DM Sans',sans-serif;color:#151515;background:#f5c91a;font-synthesis:none;text-rendering:optimizeLegibility}
+    :root{
+      --y:#f5c91a;--y2:#ffd94a;--ink:#151515;--ink2:#3b3a35;--paper:#fff;--g:#159b52;--g2:#0d7a3f;
+      --r:16px;--shadow:0 3px 0 var(--ink);
+      font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);background:var(--y);
+      -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-synthesis:none
+    }
     *{box-sizing:border-box}
     html{scroll-behavior:smooth}
-    body{margin:0;min-width:320px;min-height:100svh;background:#f5c91a;color:#151515}
-    .page{width:min(100% - 32px,520px);min-height:100svh;margin:0 auto;display:flex;flex-direction:column;justify-content:center;padding:32px 0 calc(28px + env(safe-area-inset-bottom))}
-    .brand{text-align:center;margin-bottom:27px}
-    .logo{display:grid;place-items:center;width:116px;height:116px;margin:0 auto 17px;border:3px solid #151515;border-radius:50%;background:#fff}
-    .logo img{width:88px;height:88px;object-fit:contain}
-    h1{margin:0;font-size:clamp(24px,7vw,32px);line-height:1.02;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
-    h1 span{display:block}
-    .links{display:grid;gap:12px}
-    .link{position:relative;display:flex;align-items:center;gap:14px;min-height:66px;padding:14px 17px;border:2px solid #151515;border-radius:11px;background:#fff;color:#151515;text-decoration:none;overflow:hidden;transition:transform .18s ease,background-color .18s ease}
-    .link:active{transform:scale(.98)}
-    .link strong{font-size:15px;line-height:1.1;font-weight:900;letter-spacing:.035em}
-    .icon{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center}
-    .icon svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-    .link.whatsapp{border-color:#08763e;background:#159b52;color:#fff}
-    .link.whatsapp:after{content:"";position:absolute;top:-80%;bottom:-80%;left:-45%;width:34%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.52),transparent);animation:shine 1.5s ease-in-out infinite}
-    @keyframes shine{0%,38%{left:-48%}78%,100%{left:125%}}
-    .top{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:5;width:44px;height:44px;border:2px solid #151515;border-radius:50%;background:#fff;color:#151515;font:900 22px/1 'DM Sans',sans-serif;display:grid;place-items:center;opacity:0;pointer-events:none;transform:translateY(6px);transition:opacity .18s ease,transform .18s ease}
-    .top.show{opacity:1;pointer-events:auto;transform:translateY(0)}
-    @media(min-width:700px){.page{padding-top:48px}.brand{margin-bottom:32px}.logo{width:130px;height:130px}.logo img{width:98px;height:98px}.link{min-height:72px;padding-inline:20px}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
-  
-    :root{--motion-press-scale:.96;--motion-ripple-duration:600ms;--motion-burst-duration:600ms;--motion-shine-duration:360ms}
-    .link,.top{overflow:hidden;isolation:isolate;touch-action:manipulation}
-    .link.is-pressed,.top.is-pressed{transform:scale(var(--motion-press-scale))}
-    .link.spring-back,.top.spring-back{animation:motion-spring 360ms cubic-bezier(.2,.9,.25,1.35) both}
-    @keyframes motion-spring{0%{transform:scale(var(--motion-press-scale))}68%{transform:scale(1.035)}100%{transform:scale(1)}}
-    .fx-ripple{position:absolute;z-index:0;width:12px;height:12px;border-radius:50%;background:rgba(255,255,255,.58);pointer-events:none;transform:scale(0);animation:motion-ripple var(--motion-ripple-duration) ease-out forwards}
-    @keyframes motion-ripple{to{transform:scale(22);opacity:0}}
-    .fx-particle{position:absolute;z-index:1;width:6px;height:6px;border-radius:2px;background:#f5c91a;pointer-events:none;animation:motion-burst var(--motion-burst-duration) cubic-bezier(.15,.65,.3,1) forwards}
-    .link.whatsapp .fx-particle{background:#fff}
-    @keyframes motion-burst{to{transform:translate(var(--dx),var(--dy)) scale(.1) rotate(140deg);opacity:0}}
-    .fx-shine{position:absolute;z-index:2;top:-70%;bottom:-70%;left:-45%;width:28%;pointer-events:none;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.62),transparent);animation:motion-shine var(--motion-shine-duration) ease-out forwards}
-    @keyframes motion-shine{to{transform:translateX(620%) rotate(20deg);opacity:0}}
-    .page.is-opening{animation:motion-page-exit 400ms ease-out both}
-    @keyframes motion-page-exit{to{opacity:.62;transform:scale(.99)}}
-    .motion-cursor{display:none;position:fixed;z-index:100;left:0;top:0;width:20px;height:20px;border:2px solid rgba(21,21,21,.72);border-radius:50%;pointer-events:none;opacity:0;transform:translate(-50%,-50%) scale(1);transition:transform 140ms ease,opacity 120ms ease}
-    .motion-cursor.visible{opacity:1}
-    .motion-cursor.down{transform:translate(-50%,-50%) scale(.62)}
-    @media(hover:hover) and (pointer:fine){.motion-cursor{display:block}}
-    @media(prefers-reduced-motion:reduce){
-      .link.is-pressed,.top.is-pressed{opacity:.78;transform:none}
-      .link.spring-back,.top.spring-back,.fx-particle,.fx-shine,.fx-ripple{animation-duration:.01ms}
-      .page.is-opening{animation:motion-fade .15s ease-out both}
-      @keyframes motion-fade{to{opacity:.7}}
-    }
-      .link.whatsapp.is-opening .icon svg{animation:motion-icon 400ms cubic-bezier(.2,.8,.3,1) both}@keyframes motion-icon{50%{transform:rotate(360deg) scale(.82)}}
-  
-    /* Entrada curta, mobile-first, usando apenas a paleta e a fonte já existentes. */
-    body{position:relative;isolation:isolate;overflow-x:hidden}
-    body:before,body:after{content:"";position:fixed;z-index:-1;width:54vw;height:54vw;max-width:360px;max-height:360px;border-radius:50%;pointer-events:none;filter:blur(38px);opacity:.22;animation:ambient-float 12s ease-in-out infinite alternate}
-    body:before{left:-22vw;top:8vh;background:radial-gradient(circle,#fff 0 26%,transparent 70%)}
-    body:after{right:-24vw;bottom:5vh;background:radial-gradient(circle,#151515 0 12%,transparent 70%);opacity:.1;animation-delay:-5s}
-    @keyframes ambient-float{to{transform:translate3d(5vw,-3vh,0) scale(1.08)}}
-    .logo{position:relative;isolation:isolate}
-    .logo:before{content:"";position:absolute;inset:-7px;border-radius:50%;padding:3px;background:conic-gradient(from 0deg,transparent 0 58%,#151515 70%,#fff 83%,#f5c91a 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ring-rotate 7s linear infinite}
-    @keyframes ring-rotate{to{transform:rotate(360deg)}}
-    .logo img{animation:logo-breathe 3s ease-in-out infinite}
-    @keyframes logo-breathe{50%{transform:scale(1.035)}}
-    .intro{display:none;position:fixed;inset:0;z-index:20;place-items:center;background:#f5c91a;pointer-events:none}
-    .intro.is-active{display:grid}
-    .intro-logo{position:absolute;left:50%;top:50%;width:120px;height:120px;padding:14px;border:3px solid #151515;border-radius:50%;background:#fff;transform:translate(-50%,-50%);overflow:hidden}
-    .intro-logo img{width:100%;height:100%;object-fit:contain}
-    .intro-logo:after{content:"";position:absolute;inset:-60% auto -60% -45%;width:36%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,#ffffffd9,transparent);animation:intro-shine .65s ease-out .18s both}
-    @keyframes intro-shine{to{transform:translateX(560%) rotate(20deg)}}
-    .has-intro .page{opacity:0}
-    .links .link{will-change:transform,opacity}
-    @media(prefers-reduced-motion:reduce){
-      body:before,body:after,.logo:before,.logo img,.intro-logo:after{animation:none!important}
-      .has-intro .page{opacity:1}
-      .intro{display:none!important}
-    }
+    body{margin:0;min-width:320px;min-height:100svh;background:var(--y);overflow-x:hidden}
+    body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+      background:radial-gradient(120% 60% at 50% -10%,var(--y2) 0,transparent 60%),
+                 repeating-linear-gradient(135deg,transparent 0 22px,rgba(21,21,21,.035) 22px 23px)}
+    a{color:inherit}
+    img{display:block;max-width:100%}
+    svg{display:block}
+    .wrap{width:min(100% - 32px,500px);margin:0 auto;padding:14px 0 calc(110px + env(safe-area-inset-bottom))}
 
+    /* barra superior */
+    .bar{display:flex;justify-content:flex-end;height:44px}
+    .icon-btn{width:44px;height:44px;display:grid;place-items:center;border:2px solid var(--ink);border-radius:50%;background:var(--paper);color:var(--ink);cursor:pointer;box-shadow:0 2px 0 var(--ink);transition:transform .15s}
+    .icon-btn:active{transform:translateY(2px);box-shadow:none}
+    .icon-btn svg{width:20px;height:20px}
+
+    /* cabeçalho */
+    .brand{text-align:center;margin-top:-18px}
+    .logo{position:relative;width:124px;height:124px;margin:0 auto 16px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:var(--paper);box-shadow:0 4px 0 var(--ink)}
+    .logo img{width:94px;height:auto}
+    .logo:after{content:"";position:absolute;inset:-9px;border-radius:50%;border:2px dashed rgba(21,21,21,.35);animation:spin 26s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    h1{margin:0;font-size:clamp(26px,7.4vw,33px);line-height:.98;letter-spacing:-.045em;font-weight:900;text-transform:uppercase}
+    .tag{margin:10px auto 0;max-width:30ch;font-size:15px;line-height:1.35;font-weight:500;color:var(--ink2)}
+    .chips{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:14px}
+    .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1.5px solid var(--ink);border-radius:99px;background:rgba(255,255,255,.55);font-size:12.5px;font-weight:700;letter-spacing:.01em}
+    .chip svg{width:14px;height:14px}
+
+    /* links */
+    .links{display:grid;gap:11px;margin-top:26px}
+    .link{position:relative;display:flex;align-items:center;gap:13px;min-height:70px;padding:12px 14px 12px 12px;border:2px solid var(--ink);border-radius:var(--r);background:var(--paper);text-decoration:none;box-shadow:var(--shadow);overflow:hidden;isolation:isolate;-webkit-tap-highlight-color:transparent;transition:transform .15s ease,box-shadow .15s ease}
+    .link:active{transform:translateY(3px);box-shadow:0 0 0 var(--ink)}
+    @media(hover:hover){.link:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}}
+    .ico{flex:0 0 44px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--y)}
+    .ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+    .txt{flex:1;min-width:0;display:grid;gap:2px}
+    .txt strong{font-size:16px;line-height:1.15;font-weight:800;letter-spacing:-.01em}
+    .txt small{font-size:13px;line-height:1.25;color:#5c5a52;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .go{flex:0 0 auto;width:20px;height:20px;opacity:.55;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+
+    .link.wa{min-height:84px;border-color:var(--ink);background:var(--g);color:#fff}
+    .link.wa .ico{background:rgba(255,255,255,.16)}
+    .link.wa .ico svg{width:26px;height:26px;fill:#fff;stroke:none}
+    .link.wa .txt strong{font-size:18px}
+    .link.wa .txt small{color:rgba(255,255,255,.86)}
+    .link.wa .go{opacity:.9}
+    .link.wa:after{content:"";position:absolute;z-index:-1;top:-60%;bottom:-60%;left:-40%;width:30%;transform:rotate(20deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);animation:shine 3.2s ease-in-out infinite}
+    @keyframes shine{0%,55%{left:-40%}85%,100%{left:130%}}
+    .online{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:50%;background:#b8ffcf;box-shadow:0 0 0 0 rgba(184,255,207,.7);animation:pulse 2s infinite;vertical-align:1px}
+    @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(184,255,207,0)}100%{box-shadow:0 0 0 0 rgba(184,255,207,0)}}
+
+    /* seções */
+    section{margin-top:34px}
+    .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 2px 12px}
+    h2{margin:0;font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+    .sec-h a{font-size:13px;font-weight:800;text-underline-offset:3px}
+
+    .cats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    .cat{display:flex;flex-direction:column;border:2px solid var(--ink);border-radius:14px;background:var(--paper);text-decoration:none;overflow:hidden;box-shadow:0 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+    .cat:active{transform:translateY(3px);box-shadow:none}
+    @media(hover:hover){.cat:hover{transform:translateY(-2px);box-shadow:0 5px 0 var(--ink)}}
+    .cat figure{position:relative;margin:0;aspect-ratio:4/3;background:#fff;border-bottom:2px solid var(--ink);overflow:hidden}
+    .cat img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:8px;transition:transform .3s ease}
+    @media(hover:hover){.cat:hover img{transform:scale(1.05)}}
+    .cat span{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:9px 11px 10px;font-size:14px;font-weight:800;line-height:1.1}
+    .cat em{font-style:normal;font-size:11.5px;font-weight:700;padding:3px 7px;border-radius:99px;background:var(--y)}
+
+    .brands{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+    .brands li{list-style:none;aspect-ratio:4/3;display:grid;place-items:center;padding:7px;min-width:0;border:1.5px solid rgba(21,21,21,.85);border-radius:10px;background:var(--paper)}
+    .brands img{max-height:26px;max-width:100%;width:auto;height:auto;object-fit:contain}
+    .brands{margin:0;padding:0}
+    .brands li.dark{background:var(--ink)}
+
+    .visit{border:2px solid var(--ink);border-radius:var(--r);background:var(--ink);color:#fff;padding:18px;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+    .visit h2{color:var(--y)}
+    .addr{margin:10px 0 2px;font-size:18px;font-weight:800;line-height:1.25;letter-spacing:-.01em}
+    .addr-sub{margin:0;font-size:14px;color:#cfccc2;line-height:1.4}
+    .row{display:flex;gap:8px;margin-top:16px}
+    .btn{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 14px;border:2px solid var(--y);border-radius:12px;background:var(--y);color:var(--ink);font:800 14px/1 'DM Sans',sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+    .btn.ghost{background:transparent;color:var(--y)}
+    .btn:active{transform:scale(.97)}
+    .btn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+    footer{margin-top:30px;text-align:center;font-size:12.5px;line-height:1.6;color:var(--ink2)}
+    footer a{font-weight:700}
+
+    /* WhatsApp fixo */
+    .dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));z-index:10;width:min(100% - 24px,500px);transform:translate(-50%,140%);transition:transform .3s cubic-bezier(.2,.8,.3,1)}
+    .dock.show{transform:translate(-50%,0)}
+    .dock a{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border:2px solid var(--ink);border-radius:99px;background:var(--g);color:#fff;font-weight:900;font-size:16px;text-decoration:none;box-shadow:0 4px 0 var(--ink),0 10px 30px rgba(0,0,0,.18)}
+    .dock svg{width:22px;height:22px;fill:#fff}
+
+    .toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));z-index:20;padding:10px 16px;border-radius:99px;background:var(--ink);color:#fff;font-size:14px;font-weight:700;transform:translate(-50%,-160%);transition:transform .25s ease}
+    .toast.show{transform:translate(-50%,0)}
+
+    /* entrada rápida — não bloqueia o clique */
+    .js .rv{animation:rv .45s cubic-bezier(.2,.8,.3,1) backwards;animation-delay:calc(var(--i,0)*55ms)}
+    @keyframes rv{from{opacity:0;transform:translateY(10px)}}
+
+    .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    :focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+    .link.wa:focus-visible,.dock a:focus-visible{outline-color:#fff;box-shadow:0 0 0 6px var(--ink)}
+
+    @media(min-width:700px){.wrap{padding-top:28px}.logo{width:136px;height:136px}.logo img{width:104px}}
+    @media(prefers-reduced-motion:reduce){
+      *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+    }
   </style>
 </head>
 <body>
-  <div class="intro" id="intro" aria-hidden="true"><div class="intro-logo"><img src="../assets/logo.webp" width="460" height="225" fetchpriority="high" alt=""></div></div>
-  <main class="page" id="top">
+  <div class="wrap">
+    <div class="bar">
+      <button class="icon-btn rv" id="share" type="button" aria-label="Compartilhar esta página">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg>
+      </button>
+    </div>
+
     <header class="brand">
-      <div class="logo"><img src="../assets/logo.webp" width="460" height="225" alt="Brasil Soldas e Abrasivos"></div>
-      <h1>Brasil Soldas<span>e Abrasivos</span></h1>
+      <div class="logo rv" style="--i:1"><img src="/assets/logo.webp" width="460" height="230" alt="Logo Brasil Soldas e Abrasivos"></div>
+      <h1 class="rv" style="--i:2">Brasil Soldas<br>e Abrasivos</h1>
+      <p class="tag rv" style="--i:3">Soldagem, eletrodos, abrasivos, ferramentas e compressores em São Luís.</p>
+      <div class="chips rv" style="--i:4">
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>Tirirical · São Luís – MA</span>
+        <span class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7 9 18l-5-5"/></svg>ESAB · Bosch · Chiaperini</span>
+      </div>
     </header>
-    <nav class="links" aria-label="Opções de contato">
-      <a class="link whatsapp" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener">
-        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.5 11.6a8.5 8.5 0 0 1-12.6 7.5L3 20.5l1.3-4.7a8.5 8.5 0 1 1 16.2-4.2Z"/><path d="M8.6 8.4c.3-.6 1.1-.8 1.5-.3l.9 1.4c.2.4-.1.8-.5 1.1.5 1 1.2 1.7 2.2 2.1.3-.4.7-.8 1-.7l1.6.8c.5.3.4 1.1-.1 1.5-.7.6-1.8.6-3-.1a8 8 0 0 1-3.7-3.6c-.5-1-.5-1.7.1-2.2Z"/></svg></span>
-        <strong>WhatsApp</strong>
+
+    <nav class="links" aria-label="Links principais">
+      <a class="link wa rv" style="--i:5" id="mainWa" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2Zm0 18.1c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3a8.2 8.2 0 1 1 7.1 3.9Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg></span>
+        <span class="txt"><strong>Chamar no WhatsApp</strong><small>(98) 99965-3838</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
-      <a class="link" href="https://brasilsoldaseabrasivos.com.br/" target="_blank" rel="noopener">
-        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18m0-18a14 14 0 0 0 0 18"/></svg></span>
-        <strong>Site oficial</strong>
+
+      <a class="link rv" style="--i:6" href="/#catalogo">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+        <span class="txt"><strong>Catálogo de produtos</strong><small>129 itens com fotos e modelos</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
-      <a class="link" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener">
-        <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
-        <strong>Localização</strong>
+
+      <a class="link rv" style="--i:7" href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20quero%20um%20or%C3%A7amento.%20Preciso%20de%3A%20" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></span>
+        <span class="txt"><strong>Pedir orçamento</strong><small>Envie a lista e receba os valores</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+
+      <a class="link rv" style="--i:8" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg></span>
+        <span class="txt"><strong>Como chegar</strong><small>Tirirical · São Luís – MA</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+
+      <a class="link rv" style="--i:9" href="https://www.instagram.com/brasilsoldaseabrasivos/" target="_blank" rel="noopener">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6" fill="currentColor"/></svg></span>
+        <span class="txt"><strong>Instagram</strong><small>@brasilsoldaseabrasivos</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+      </a>
+
+      <a class="link rv" style="--i:10" href="mailto:vendas.brasilsoldas@gmail.com?subject=Contato%20pelo%20site">
+        <span class="ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg></span>
+        <span class="txt"><strong>E-mail</strong><small>vendas.brasilsoldas@gmail.com</small></span>
+        <svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
       </a>
     </nav>
-  </main>
-  <button class="top" type="button" aria-label="Voltar ao topo">↑</button>
+
+    <section aria-labelledby="h-cats">
+      <div class="sec-h"><h2 id="h-cats">O que você encontra</h2><a href="/#catalogo">Ver tudo</a></div>
+      <div class="cats">
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-mig-galzer-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Soldagem <em>15</em></span></a>
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-esab18-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Eletrodos <em>ESAB</em></span></a>
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/discos-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Abrasivos <em>13</em></span></a>
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-me516-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Consumíveis <em>45</em></span></a>
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/compressor-g3-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Compressores <em>7</em></span></a>
+        <a class="cat" href="/#catalogo"><figure><img src="/assets/equipment-gav3200-card.webp" width="560" height="279" alt="" loading="lazy"></figure><span>Ferramentas <em>19</em></span></a>
+      </div>
+    </section>
+
+    <section aria-labelledby="h-brands">
+      <div class="sec-h"><h2 id="h-brands">Marcas que trabalhamos</h2></div>
+      <ul class="brands">
+        <li><img src="/assets/brands/esab.webp" alt="ESAB" loading="lazy"></li>
+        <li><img src="/assets/brands/bosch.svg" alt="Bosch" loading="lazy"></li>
+        <li><img src="/assets/brands/vonder.png" alt="Vonder" loading="lazy"></li>
+        <li><img src="/assets/brands/gedore.png" alt="Gedore" loading="lazy"></li>
+        <li><img src="/assets/brands/starrett.webp" alt="Starrett" loading="lazy"></li>
+        <li><img src="/assets/brands/loctite.webp" alt="Loctite" loading="lazy"></li>
+        <li class="dark"><img src="/assets/brands/lonax.webp" alt="Lonax" loading="lazy"></li>
+        <li><img src="/assets/brands/carbografite.png" alt="Carbografite" loading="lazy"></li>
+        <li><img src="/assets/brands/condor.png" alt="Condor" loading="lazy"></li>
+        <li><img src="/assets/brands/baden.svg" alt="Baden" loading="lazy"></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="h-visit">
+      <div class="visit">
+        <h2 id="h-visit">Visite a loja</h2>
+        <p class="addr">Av. Lourenço Vieira da Silva, 886</p>
+        <p class="addr-sub">Tirirical · São Luís – MA · Na ECOFORTE<br>CEP 65055-378</p>
+        <div class="row">
+          <a class="btn" href="https://www.google.com/maps/search/?api=1&query=Brasil+Soldas+e+Abrasivos+Av+Lourenco+Vieira+da+Silva+886+Sao+Luis" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M3 11 21 3l-8 18-2-8Z"/></svg>Ver no mapa</a>
+          <button class="btn ghost" type="button" id="copyAddr"><svg viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>Copiar</button>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      © <span id="y">2026</span> Brasil Soldas e Abrasivos<br>
+      <a href="/">brasilsoldaseabrasivos.com.br</a>
+    </footer>
+  </div>
+
+  <div class="dock" id="dock" aria-hidden="true">
+    <a href="https://wa.me/5598999653838?text=Ol%C3%A1%21%20Vim%20pelo%20Instagram%20e%20gostaria%20de%20atendimento." target="_blank" rel="noopener" tabindex="-1">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.4 5.1 5.3-1.4A9.9 9.9 0 1 0 12.04 2Zm4.5 12c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.7.5-.1 1.5-.6 1.8-1.2.2-.6.2-1.1.1-1.2l-.5-.3Z"/></svg>
+      Falar no WhatsApp
+    </a>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    // Motion da bio: mantém links utilizáveis e inicia a intro sem esperar pelo GSAP.
     (()=>{
-      const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const page=document.querySelector('.page'),intro=document.querySelector('#intro'),introLogo=document.querySelector('.intro-logo');
-      const topButton=document.querySelector('.top');
-      const active=new Map();
-      let cursor=null;
-      const updateTop=()=>topButton.classList.toggle('show',scrollY>120);
-      addEventListener('scroll',updateTop,{passive:true});updateTop();
+      const $=s=>document.querySelector(s);
+      $('#y').textContent=new Date().getFullYear();
 
-      const removeAfter=(node,ms)=>{const done=()=>node.remove();node.addEventListener('animationend',done,{once:true});setTimeout(done,ms+80)};
-      const burst=(el,x,y)=>{
-        const ripple=document.createElement('span');ripple.className='fx-ripple';ripple.style.left=x+'px';ripple.style.top=y+'px';el.append(ripple);removeAfter(ripple,600);
-        for(let i=0;i<9;i++){const p=document.createElement('span'),a=(Math.PI*2*i/9)-Math.PI/2,d=26+(i%3)*9;p.className='fx-particle';p.style.left=x+'px';p.style.top=y+'px';p.style.setProperty('--dx',Math.cos(a)*d+'px');p.style.setProperty('--dy',Math.sin(a)*d+'px');el.append(p);removeAfter(p,600)}
-        const shine=document.createElement('span');shine.className='fx-shine';el.append(shine);removeAfter(shine,360)
-      };
-      document.addEventListener('pointerdown',e=>{
-        const el=e.target.closest('a,button,[role="button"]');if(!el||el.matches(':disabled,[aria-disabled="true"]'))return;
-        el.classList.remove('spring-back');el.classList.add('is-pressed');active.set(e.pointerId,el);
-        try{if(navigator.vibrate&&!reduced)navigator.vibrate(10)}catch{}
-        const r=el.getBoundingClientRect();burst(el,Math.max(0,Math.min(r.width,e.clientX-r.left)),Math.max(0,Math.min(r.height,e.clientY-r.top)));
-        if(cursor)cursor.classList.add('down')
-      },{passive:true});
-      const release=e=>{const el=active.get(e.pointerId);if(!el)return;active.delete(e.pointerId);el.classList.remove('is-pressed');el.classList.add('spring-back');setTimeout(()=>el.classList.remove('spring-back'),390);if(cursor)cursor.classList.remove('down')};
-      document.addEventListener('pointerup',release,{passive:true});document.addEventListener('pointercancel',release,{passive:true});
+      const toast=msg=>{const t=$('#toast');t.textContent=msg;t.classList.add('show');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove('show'),2200)};
+      const copy=async txt=>{try{await navigator.clipboard.writeText(txt);return true}catch{const a=document.createElement('textarea');a.value=txt;document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();return ok}};
 
-      document.addEventListener('click',e=>{
-        const el=e.target.closest('a,button,[role="button"]');if(!el)return;
-        if(el===topButton){scrollTo({top:0,behavior:reduced?'auto':'smooth'});return}
-        if(el.tagName!=='A'||!el.href||el.href.startsWith(location.origin+'#'))return;
-        const plainClick=e.button===0&&!e.metaKey&&!e.ctrlKey&&!e.shiftKey&&!e.altKey;
-        if(!plainClick)return;
-        e.preventDefault();
-        const isWhatsApp=el.classList.contains('whatsapp'),label=el.querySelector('strong'),original=label?.textContent,destination=el.href,delay=isWhatsApp?400:250;
-        if(isWhatsApp&&label)label.textContent='Abrindo...';
-        el.classList.add('is-opening');page.classList.add('is-opening');
-        let popup=null;
-        if(el.target==='_blank'){try{popup=window.open('about:blank','_blank');if(popup)popup.opener=null}catch{}}
-        setTimeout(()=>{
-          if(label)label.textContent=original;
-          el.classList.remove('is-opening');page.classList.remove('is-opening');
-          if(el.target==='_blank'){
-            if(popup){try{popup.location.replace(destination)}catch{location.assign(destination)}}
-            else location.assign(destination)
-          }else location.assign(destination)
-        },delay)
+      $('#share').addEventListener('click',async()=>{
+        const data={title:'Brasil Soldas e Abrasivos',text:'WhatsApp, catálogo e localização da Brasil Soldas e Abrasivos',url:'https://brasilsoldaseabrasivos.com.br/bio/'};
+        if(navigator.share){try{await navigator.share(data)}catch{}return}
+        if(await copy(data.url))toast('Link copiado');
+      });
+      $('#copyAddr').addEventListener('click',async()=>{
+        if(await copy('Av. Lourenço Vieira da Silva, 886 – Tirirical, São Luís – MA, 65055-378'))toast('Endereço copiado');
       });
 
-      if(innerWidth>700&&matchMedia('(pointer:fine)').matches){
-        cursor=document.createElement('span');cursor.className='motion-cursor';cursor.setAttribute('aria-hidden','true');document.body.append(cursor);
-        document.addEventListener('pointermove',e=>{cursor.style.left=e.clientX+'px';cursor.style.top=e.clientY+'px';cursor.classList.add('visible')},{passive:true});
-        document.addEventListener('pointerleave',()=>cursor.classList.remove('visible'))
-      }
+      // WhatsApp fixo aparece quando o botão principal sai da tela
+      const dock=$('#dock'),dockLink=dock.querySelector('a');
+      new IntersectionObserver(([e])=>{
+        const show=!e.isIntersecting&&e.boundingClientRect.top<0;
+        dock.classList.toggle('show',show);dock.setAttribute('aria-hidden',!show);dockLink.tabIndex=show?0:-1;
+      }).observe($('#mainWa'));
 
-      const revealWithoutGsap=()=>{
-        document.documentElement.classList.add('has-intro');intro.classList.add('is-active');
-        const target=document.querySelector('.logo').getBoundingClientRect();
-        introLogo.animate([{opacity:0,transform:'translate(-50%,-50%) scale(.82)'},{opacity:1,transform:'translate(-50%,-50%) scale(1)'}],{duration:240,fill:'forwards'});
-        setTimeout(()=>{
-          const dx=target.left+target.width/2-innerWidth/2,dy=target.top+target.height/2-innerHeight/2;
-          introLogo.animate([{transform:'translate(-50%,-50%) scale(1)'},{transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px)) scale(.72)',opacity:0}],{duration:420,easing:'ease-in-out',fill:'forwards'});
-          page.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'translateY(0)'}],{duration:320,delay:260,fill:'forwards'});
-          intro.animate([{opacity:1},{opacity:0}],{duration:240,delay:420,fill:'forwards'});
-          setTimeout(()=>{intro.remove();document.documentElement.classList.remove('has-intro')},720)
-        },260)
-      };
-      const runWithGsap=gsap=>{
-        const target=document.querySelector('.logo').getBoundingClientRect(),start=introLogo.getBoundingClientRect();
-        document.documentElement.classList.add('has-intro');intro.classList.add('is-active');
-        const tl=gsap.timeline({defaults:{ease:'power2.out'}});
-        tl.fromTo(introLogo,{autoAlpha:0,scale:.84},{autoAlpha:1,scale:1,duration:.28})
-          .to(introLogo,{x:target.left+target.width/2-(start.left+start.width/2),y:target.top+target.height/2-(start.top+start.height/2),scale:target.width/start.width,duration:.42,ease:'power2.inOut'})
-          .to(intro,{autoAlpha:0,duration:.2,onComplete:()=>{intro.remove();document.documentElement.classList.remove('has-intro')}},'-=.04')
-          .fromTo(page,{autoAlpha:0,y:10},{autoAlpha:1,y:0,duration:.24},'<')
-          .fromTo('.brand h1,.links .link',{autoAlpha:0,y:15,scale:.98},{autoAlpha:1,y:0,scale:1,duration:.32,stagger:.09,ease:'back.out(1.35)'},'<')
-          .to('.icon',{scale:1.08,duration:.16,stagger:.07,yoyo:true,repeat:1,ease:'back.out(2)'},'<+.24');
-        gsap.to('.logo img',{scale:1.035,duration:2.6,repeat:-1,yoyo:true,ease:'sine.inOut'});
-      };
-      if(reduced){intro.remove();page.style.opacity='1';return}
-      const script=document.createElement('script');script.src='https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js';script.async=true;
-      let started=false;const start=(gsap)=>{if(started)return;started=true;gsap?runWithGsap(gsap):revealWithoutGsap()};
-      script.onload=()=>start(window.gsap);script.onerror=()=>start(null);document.head.append(script);
-      setTimeout(()=>start(window.gsap||null),520)
+      // vibração leve no toque (Android)
+      document.addEventListener('pointerdown',e=>{if(e.target.closest('a,button')&&navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{navigator.vibrate(8)}catch{}}},{passive:true});
     })();
   </script>
 </body>
