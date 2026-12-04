@@ -136,6 +136,46 @@
     @media(prefers-reduced-motion:reduce){
       *,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
     }
+
+    /* ===== Liquid Glass (estilo expo-glass-effect) ===== */
+    :root{--glass-bg:rgba(255,255,255,.26);--glass-brd:rgba(255,255,255,.7);--glass-blur:blur(18px) saturate(180%)}
+    .link,.icon-btn,.dock a{
+      border:1px solid var(--glass-brd)!important;
+      background:linear-gradient(135deg,rgba(255,255,255,.55) 0%,rgba(255,255,255,.22) 45%,rgba(255,255,255,.14) 100%)!important;
+      -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+      box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 22px rgba(255,255,255,.18),0 8px 24px rgba(110,80,0,.18),0 1px 2px rgba(0,0,0,.08)!important;
+      transition:transform .35s cubic-bezier(.2,.9,.25,1.3),box-shadow .25s ease,background .25s ease!important;
+    }
+    .link{border-radius:24px;min-height:72px;padding:12px 16px 12px 12px}
+    /* brilho especular que segue o dedo/mouse */
+    .link:before,.dock a:before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;
+      background:radial-gradient(160px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.55),rgba(255,255,255,0) 60%);opacity:.75;transition:opacity .25s}
+    .link:active,.icon-btn:active,.dock a:active{transform:scale(.97)!important;box-shadow:inset 0 1.5px 0 rgba(255,255,255,.95),inset 0 0 26px rgba(255,255,255,.3),0 3px 10px rgba(110,80,0,.16)!important}
+    @media(hover:hover){.link:hover{transform:translateY(-2px) scale(1.01)!important}.link:hover:before{opacity:1}}
+    .ico{border-radius:15px;background:rgba(255,255,255,.5);border:1px solid rgba(255,255,255,.8);box-shadow:inset 0 1px 0 #fff,0 2px 6px rgba(110,80,0,.12)}
+    .txt small{color:#4a463b}
+    .go{opacity:.45}
+
+    /* WhatsApp: vidro verde */
+    .link.wa,.dock a{
+      border-color:rgba(190,255,215,.75)!important;
+      background:linear-gradient(135deg,rgba(40,200,110,.88) 0%,rgba(21,155,82,.78) 50%,rgba(12,120,62,.82) 100%)!important;
+      box-shadow:inset 0 1.5px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(0,60,25,.35),inset 0 0 24px rgba(255,255,255,.14),0 10px 28px rgba(10,110,55,.35),0 1px 2px rgba(0,0,0,.1)!important;
+      color:#fff}
+    .link.wa{border-radius:26px}
+    .link.wa .ico{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.45);box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
+    .link.wa:before,.dock a:before{background:radial-gradient(180px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.4),rgba(255,255,255,0) 60%)}
+    .dock a{border-radius:99px}
+    .icon-btn{color:var(--ink)}
+    .chip,.brand-panel{border:1px solid var(--glass-brd)!important;
+      background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.2))!important;
+      -webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.95),0 6px 18px rgba(110,80,0,.14)!important}
+    .brand-panel{border-radius:26px}
+    .brand-panel .brands li{border:1px solid rgba(255,255,255,.9);border-radius:12px;box-shadow:0 2px 8px rgba(110,80,0,.12)}
+    @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+      .link,.icon-btn{background:rgba(255,255,255,.88)!important}
+    }
   </style>
 </head>
 <body>
@@ -244,6 +284,10 @@
         const show=!e.isIntersecting&&e.boundingClientRect.top<0;
         dock.classList.toggle('show',show);dock.setAttribute('aria-hidden',!show);dockLink.tabIndex=show?0:-1;
       }).observe($('#mainWa'));
+
+      // brilho do vidro acompanha o dedo/mouse
+      const glow=e=>{const el=e.target.closest('.link,.dock a');if(!el)return;const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px')};
+      document.addEventListener('pointermove',glow,{passive:true});document.addEventListener('pointerdown',glow,{passive:true});
 
       // vibração leve no toque (Android)
       document.addEventListener('pointerdown',e=>{if(e.target.closest('a,button')&&navigator.vibrate&&!matchMedia('(prefers-reduced-motion: reduce)').matches){try{navigator.vibrate(8)}catch{}}},{passive:true});
