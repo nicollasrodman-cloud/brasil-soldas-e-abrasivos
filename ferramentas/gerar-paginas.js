@@ -19,6 +19,8 @@ function cut(text, start, end) {
   return text.slice(from + start.length, to);
 }
 const esc = text => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+// Codes such as "GBH 2-24 D" and "127/220 V" never split at the hyphen or slash.
+const whole = text => esc(text).replace(/\S+[-–\/]\S+/g, '<span class="whole">$&</span>');
 const slug = text => normalize(text).replace(/ /g, '-');
 // Words of a text, with "¼" read as 1 and 4.
 const wordsOf = text => tokens(text.replace(/[¼-¾⅐-⅞]/g, fraction => ' ' + fraction.normalize('NFKD')));
@@ -120,7 +122,7 @@ function productPage(p) {
 <div class="product-sheet">
 <div class="product-photo clean"><img src="assets/${first.image || p.image}.webp" alt="${esc(p.name)}" width="1100" height="1100" fetchpriority="high" decoding="async"></div>
 <div class="product-info">
-<h1>${esc(repeated ? name : p.name)}${several || !measure ? '' : ` <span class="product-measure">${esc(measure)}</span>`}</h1>${choice}
+<h1>${whole(repeated ? name : p.name)}${several || !measure ? '' : ` <span class="product-measure">${whole(measure)}</span>`}</h1>${choice}
 <div class="product-actions"><a class="btn yellow" href="${esc(askLink(p))}" target="_blank" rel="noopener" data-ask>Pedir orçamento no WhatsApp</a><button class="btn outline" data-add="${p.id}">Adicionar ao orçamento</button></div>
 <p class="price-note">Preço e disponibilidade sob consulta.</p>
 <h2>Sobre o produto</h2>

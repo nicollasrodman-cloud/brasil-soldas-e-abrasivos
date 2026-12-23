@@ -536,7 +536,8 @@ nav .active:after{bottom:18px}
 .product-sheet>.product-photo.clean{position:sticky;top:105px;aspect-ratio:1;background:#fff;border:1px solid var(--line);border-radius:10px}
 .product-sheet>.product-photo.clean>img{padding:36px}
 .product-info{min-width:0;font-size:15px;line-height:1.65}
-.product-info h1{margin:0;font-size:clamp(38px,3.6vw,50px);line-height:1}
+.product-info h1{margin:0;font-size:clamp(38px,3.6vw,50px);line-height:1;text-wrap:balance}
+.whole{white-space:nowrap}
 .product-measure{display:block;width:fit-content;margin-top:18px;padding:9px 18px 11px 15px;background:#f8f8f4;border-left:5px solid var(--yellow);font-size:.7em;line-height:1.1;letter-spacing:0;text-transform:none}
 .product-choice{display:block;margin-top:20px;padding:11px 15px 5px;background:#f8f8f4;border-left:5px solid var(--yellow);font-size:13px;color:#5f6358}
 .product-choice select{display:block;width:100%;margin:0;padding:2px 34px 7px 0;border:0;border-radius:0;color:var(--black);font:700 32px/1.2 var(--display);cursor:pointer;-webkit-appearance:none;appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10' fill='none' stroke='%23141513' stroke-width='2.4'%3E%3Cpath d='m1.5 1.5 6.5 6.5 6.5-6.5'/%3E%3C/svg%3E") no-repeat right 4px center/17px}
