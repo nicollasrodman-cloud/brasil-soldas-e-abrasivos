@@ -539,8 +539,10 @@ nav .active:after{bottom:18px}
 .hero-cta:active{transform:translateY(5px);box-shadow:0 2px 0 #a88805}
 .hero-cta:focus-visible{outline:3px solid #fff;outline-offset:10px}
 .hero-art{display:block;position:relative;min-height:0;height:auto;margin:28px 0}
-.featured-image.clean{position:relative;top:auto;left:auto;width:100%;height:min(500px,calc(100vh - 190px))}
+.featured-image.clean{position:relative;top:auto;left:auto;width:100%;height:min(460px,calc(100vh - 240px))}
 .featured-image.clean>img{padding:0;filter:none}
+.hero-name{margin:14px 0 0;text-align:center;font:700 21px/1.3 var(--font);color:#fff;transition:opacity .36s ease,transform .36s cubic-bezier(.2,.7,.3,1)}
+.hero-art.hero-transitioning .hero-name{opacity:0;transform:translateY(9px)}
 .hero-open{position:absolute;z-index:3;inset:0;width:100%;height:100%;border:0;background:none;cursor:pointer}
 .hero-open:focus-visible{outline:3px solid var(--yellow)}
 @media(max-width:1050px) and (min-width:761px){.hero-cta{min-height:68px;font-size:21px;padding:0 30px 0 26px}.featured-image.clean{height:360px}}
@@ -551,7 +553,8 @@ nav .active:after{bottom:18px}
  .hero-copy h1{font-size:clamp(48px,16.4vw,84px);margin-bottom:26px}
  .hero-cta{min-height:70px;font-size:22px;padding:0 20px}
  .hero-art{margin:18px 0 26px}
- .featured-image.clean{height:clamp(230px,66vw,360px)}
+ .featured-image.clean{height:clamp(220px,62vw,360px)}
+ .hero-name{font-size:18px;margin-top:10px}
 }
 
 /* Categories people recognise by the product. */
@@ -712,6 +715,20 @@ nav a{font-size:13px}
 .catalog .filters button{transition:none}
 .filters .filter-frame{contain:strict;will-change:left,right,top,bottom}
 .whatsapp-fixed{will-change:translate,rotate}
+
+/* Heartbeat: the two WhatsApp buttons call the customer. Only transform and opacity move, so it stays smooth. */
+.hero-cta{position:relative;isolation:isolate;animation:beat 1.8s ease-in-out infinite}
+.hero-cta:after,.whatsapp-fixed:after{content:'';position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;animation:ring 1.8s ease-out infinite}
+.hero-cta:after{background:var(--yellow);--ring:scale(1.13,1.5)}
+.whatsapp-fixed:after{background:#1faa53;--ring:scale(1.75)}
+.whatsapp-fixed svg{animation:beat-icon 1.8s ease-in-out infinite}
+.hero-cta:hover,.hero-cta:active{animation-play-state:paused}
+.whatsapp-fixed.dragging:after,.whatsapp-fixed.dragging svg{animation:none;opacity:1}
+@keyframes ring{0%,12%{transform:none;opacity:.6}75%,100%{transform:var(--ring);opacity:0}}
+@keyframes beat{0%,45%,100%{transform:none}14%{transform:scale(1.045)}}
+@keyframes beat-icon{0%,45%,100%{transform:none}14%{transform:scale(1.18)}}
+@media(max-width:760px){.hero-cta:after{--ring:scale(1.07,1.45)}}
+@media(prefers-reduced-motion:reduce){.hero-cta,.hero-cta:after,.whatsapp-fixed:after,.whatsapp-fixed svg{animation:none}.hero-cta:after,.whatsapp-fixed:after{display:none}}
 
 /* Product pages (/produto/), product list (/produtos/) and the 404 page. */
 .crumbs{display:flex;flex-wrap:wrap;gap:2px 9px;padding:24px 0 20px;font-size:12px;line-height:1.6;color:var(--muted)}

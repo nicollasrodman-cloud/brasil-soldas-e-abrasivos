@@ -559,9 +559,10 @@ const heroSlides=[
 ].filter(slide=>productById(slide.id));
 const heroArt=document.querySelector('.hero-art');
 const heroImage=document.querySelector('.featured-image img');
+const heroName=document.querySelector('.hero-name');
 const heroButton=document.querySelector('.hero-open');
 let heroSlideIndex=0,heroPaused=false;
-if(heroArt&&heroImage&&heroButton&&heroSlides.length>1&&!reducedMotion.matches){
+if(heroArt&&heroImage&&heroName&&heroButton&&heroSlides.length>1&&!reducedMotion.matches){
   heroSlides.forEach(slide=>{const image=new Image();image.src=slide.image;image.decode?.().catch(()=>{});});
   const showNextHeroSlide=()=>{
     if(heroPaused||document.hidden)return;
@@ -571,6 +572,7 @@ if(heroArt&&heroImage&&heroButton&&heroSlides.length>1&&!reducedMotion.matches){
     window.setTimeout(()=>{
       heroImage.src=slide.image;
       heroImage.alt=slide.alt;
+      heroName.textContent=product.name;
       heroButton.dataset.details=product.id;
       heroButton.setAttribute('aria-label',`Ver detalhes de ${product.name}`);
       heroArt.classList.remove('hero-transitioning');
