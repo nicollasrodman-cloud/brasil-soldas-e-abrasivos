@@ -569,14 +569,16 @@ if(heroArt&&heroImage&&heroName&&heroButton&&heroSlides.length>1&&!reducedMotion
     heroSlideIndex=(heroSlideIndex+1)%heroSlides.length;
     const slide=heroSlides[heroSlideIndex],product=productById(slide.id);
     heroArt.classList.add('hero-transitioning');
-    window.setTimeout(()=>{
+    // Swap only when the old product is fully gone and the new photo is ready to draw.
+    const ready=new Image();ready.src=slide.image;
+    Promise.all([new Promise(done=>window.setTimeout(done,320)),ready.decode().catch(()=>{})]).then(()=>{
       heroImage.src=slide.image;
       heroImage.alt=slide.alt;
       heroName.textContent=product.name;
       heroButton.dataset.details=product.id;
       heroButton.setAttribute('aria-label',`Ver detalhes de ${product.name}`);
-      heroArt.classList.remove('hero-transitioning');
-    },220);
+      return heroImage.decode().catch(()=>{});
+    }).then(()=>heroArt.classList.remove('hero-transitioning'));
   };
   const heroTimer=window.setInterval(showNextHeroSlide,3400);
   heroArt.addEventListener('mouseenter',()=>{heroPaused=true;});
