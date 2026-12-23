@@ -165,11 +165,41 @@ function catalogProducts(category, query) {
   if (category === 'Destaques' && !query.trim()) return [];
   return findProducts(query).filter(p => category === 'Destaques' || category === 'Todos' || p.category === category);
 }
+function normalize(text) {return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
+// "220v" and "2,5mm" read the same as "220 V" and "2,5 mm".
+function tokens(text) {return normalize(text).replace(/(\d)(mm|cm|kg|hp|tf|[vwltm])\b/g,'$1 $2').split(/\s+/).filter(t=>t && !['de','do','da','para','o','a','os','as','e'].includes(t));}
+function relatedProducts(product) {
+  const family = p => normalize(p.name.split('–')[0]);
+  const words = p => {
+    const brand = new Set(tokens(p.brand));
+    return new Set(tokens((p.name+' '+p.application).replace(/martelo demolidor/gi,'martelete')).filter(word => word.length > 3 && !brand.has(word)
+      && !['consulta','produto','produtos','fornecimento','aplicacoes','profissional','professional'].includes(word)));
+  };
+  const keywords = words(product);
+  return products.filter(p=>p.id!==product.id).map((p,index)=>{
+    const shared = [...words(p)].filter(word=>keywords.has(word)).length;
+    const sameCategory = p.category===product.category;
+    const sameFamily = family(p)===family(product);
+    const sameType = product.subcategory && product.subcategory===p.subcategory;
+    const score = (sameFamily?100:0)+(sameType?35:0)+(sameCategory?20:0)+shared*4
+      +(sameCategory && p.brand===product.brand && p.brand!=='Sob consulta'?3:0);
+    return {product:p,score,index,relevant:sameCategory||sameFamily||shared>0};
+  }).filter(item=>item.relevant).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,4).map(item=>item.product);
+}
+// Every product has its own page, built from this list by ferramentas/gerar-paginas.js. "7¼″" reads as 7-1-4.
+const siteUrl = 'https://brasilsoldaseabrasivos.com.br/';
+const productPath = p => `produto/${normalize(p.name.replace(/[¼-¾⅐-⅞]/g,f=>' '+f.normalize('NFKD'))).replace(/ /g,'-')}/`;
+const productUrl = (p, variant = p.variants[0]) => siteUrl+productPath(p)+(variant===p.variants[0]?'':`?modelo=${encodeURIComponent(variant.id)}`);
+const askLink = (p, variant = p.variants[0]) => 'https://wa.me/5598999653838?text='+encodeURIComponent(`Olá, Brasil Soldas! Quero um orçamento: ${p.name}${p.variants.length>1?' — '+variant.label:''}\n${productUrl(p,variant)}`);
+const productLinkCard = p => `<a class="related-card" href="${productPath(p)}"><span class="product-photo clean"><img src="assets/${p.image}-card.webp" alt="" width="560" height="373" loading="lazy" decoding="async"></span><span class="related-name">${p.name}</span></a>`;
+// === PAGE CODE BELOW === The generator reads this file up to this line, so keep anything that uses the page under it.
 const $ = s => document.querySelector(s);
 const details = $('#details'), cartDialog = $('#cart');
 const storageKey = 'brasil-soldas-orcamento-v2';
 let category = 'Destaques', query = '', brandFilter = 'Todos', cart = {}, selections = {};
 const productById = id => products.find(p => p.id === id);
+// Product pages load this file too, without the catalog.
+const onCatalog = Boolean($('#products')), pageProduct = productById(document.body.dataset.product);
 const keyFor = (id, variant) => id + '::' + variant;
 function resolveLine(key) {
   const [id, variantId] = key.split('::');
@@ -233,9 +263,6 @@ function updateProductAddButtons(){
     button.textContent=hasProduct?'Adicionar mais':'Adicionar ao orçamento';
   });
 }
-function normalize(text) {return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-// "220v" and "2,5mm" read the same as "220 V" and "2,5 mm".
-function tokens(text) {return normalize(text).replace(/(\d)(mm|cm|kg|hp|tf|[vwltm])\b/g,'$1 $2').split(/\s+/).filter(t=>t && !['de','do','da','para','o','a','os','as','e'].includes(t));}
 // Brand names as customers often write them.
 const brandSpellings = {Bosch:'boch bosh', ESAB:'ezab', Chiaperini:'xiaperini', Vonder:'wonder'};
 const searchWords = new Map(products.map(p => {
@@ -303,7 +330,7 @@ function render() {
   const filtered = visibleProducts();
   const isBrandHome=category==='Destaques'&&!query.trim()&&brandFilter==='Todos';
   $('#products').classList.toggle('brand-home',isBrandHome);
-  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;const categoryLabel=p.brand==='Bosch'?'Máquinas Bosch':p.category;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span><span>${categoryLabel}</span></div><h3><button class="product-name" data-details="${p.id}">${p.name}</button></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}">${countFor(p.id)?'Adicionar mais':'Adicionar ao orçamento'}</button></div></article>`}).join('');
+  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;const categoryLabel=p.brand==='Bosch'?'Máquinas Bosch':p.category;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span><span>${categoryLabel}</span></div><h3><a class="product-name" href="${productPath(p)}" data-details="${p.id}">${p.name}</a></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}">${countFor(p.id)?'Adicionar mais':'Adicionar ao orçamento'}</button></div></article>`}).join('');
   const feature=$('#esab-feature');
   feature.hidden=true;feature.innerHTML='';
   $('#brand-back').hidden=isBrandHome||brandFilter==='Todos';
@@ -318,9 +345,9 @@ function render() {
   updateScrollReveals();
 }
 const brandSelect=$('#brand-filter');
-[...new Set(products.map(p=>p.brand).filter(b=>b&&b!=='Sob consulta'))].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(brand=>brandSelect.add(new Option(brand,brand)));
+if(onCatalog)[...new Set(products.map(p=>p.brand).filter(b=>b&&b!=='Sob consulta'))].sort((a,b)=>a.localeCompare(b,'pt-BR')).forEach(brand=>brandSelect.add(new Option(brand,brand)));
 const suggestions=$('#product-suggestions');
-[...new Set(products.flatMap(p=>[p.name,...(p.variants||[]).map(v=>v.label)]))].forEach(value=>{const option=document.createElement('option');option.value=value;suggestions.append(option);});
+if(onCatalog)[...new Set(products.flatMap(p=>[p.name,...(p.variants||[]).map(v=>v.label)]))].forEach(value=>{const option=document.createElement('option');option.value=value;suggestions.append(option);});
 function save() {
   try {localStorage.setItem(storageKey,JSON.stringify(cart));} catch {}
   updateCartIndicators();
@@ -335,24 +362,6 @@ function add(id) {
   const key = keyFor(id,variant.id);
   cart[key] = Math.min((cart[key]||0)+1,99);
   save();toast('Adicionado ao orçamento.');if(details.open)closeDialog(details);
-}
-function relatedProducts(product) {
-  const family = p => normalize(p.name.split('–')[0]);
-  const words = p => {
-    const brand = new Set(tokens(p.brand));
-    return new Set(tokens((p.name+' '+p.application).replace(/martelo demolidor/gi,'martelete')).filter(word => word.length > 3 && !brand.has(word)
-      && !['consulta','produto','produtos','fornecimento','aplicacoes','profissional','professional'].includes(word)));
-  };
-  const keywords = words(product);
-  return products.filter(p=>p.id!==product.id).map((p,index)=>{
-    const shared = [...words(p)].filter(word=>keywords.has(word)).length;
-    const sameCategory = p.category===product.category;
-    const sameFamily = family(p)===family(product);
-    const sameType = product.subcategory && product.subcategory===p.subcategory;
-    const score = (sameFamily?100:0)+(sameType?35:0)+(sameCategory?20:0)+shared*4
-      +(sameCategory && p.brand===product.brand && p.brand!=='Sob consulta'?3:0);
-    return {product:p,score,index,relevant:sameCategory||sameFamily||shared>0};
-  }).filter(item=>item.relevant).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,4).map(item=>item.product);
 }
 function renderRelated(product) {
   const related = relatedProducts(product);
@@ -381,14 +390,12 @@ function showDetails(id) {
 async function copyProductLink(id) {
   const product=productById(id);if(!product)return;
   const selected=product.variants.find(v=>v.id===selections[id])||product.variants[0];
-  const url=new URL('/',window.location.origin);
-  url.searchParams.set('produto',id);
-  if(selected?.id)url.searchParams.set('modelo',selected.id);
+  const url=productUrl(product,selected);
   try {
-    await navigator.clipboard.writeText(url.toString());
+    await navigator.clipboard.writeText(url);
     toast('Link do produto copiado.');
   } catch {
-    const field=document.createElement('textarea');field.value=url.toString();field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
+    const field=document.createElement('textarea');field.value=url;field.setAttribute('readonly','');field.style.position='fixed';field.style.opacity='0';document.body.append(field);field.select();
     const copied=document.execCommand('copy');field.remove();
     toast(copied?'Link do produto copiado.':'Não foi possível copiar o link.');
   }
@@ -439,7 +446,9 @@ document.addEventListener('click', e=>{
 }, {capture:true});
 function openCart(){renderCart();cartDialog.showModal();}
 document.addEventListener('click',e=>{
-  const b=e.target.closest('button');if(!b)return;
+  const b=e.target.closest('button,a[data-details]');if(!b)return;
+  // A product name is a real link to its page; a plain click keeps the quick view.
+  if(b.tagName==='A'){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();}
   if(b.dataset.brandCard){brandFilter=b.dataset.brandCard;category='Todos';brandSelect.value=brandFilter;query='';$('#search').value='';render();animateCatalog();}
   if(b.dataset.brandBack){category='Destaques';brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
   if(b.dataset.category){category=b.dataset.category;brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
@@ -459,30 +468,51 @@ document.addEventListener('change',e=>{
   document.querySelectorAll(`[data-variant="${id}"]`).forEach(select=>{select.value=variant.id;});
   const cardImage=document.querySelector(`#products [data-details="${id}"].product-image .product-photo img`);
   if(cardImage){cardImage.src=`assets/${variant.image||p.image}-card.webp`;cardImage.alt=`${p.name} ${p.brand} ${variant.label}`;}
-  const detailImage=$('#details-content .detail-grid .product-photo img');
-  if(details.open&&detailImage){detailImage.src=`assets/${variant.image||p.image}.webp`;detailImage.alt=`${p.name} ${p.brand} ${variant.label}`;}
-  const detailMeasure=$('#details-content [data-selected-measure]');if(detailMeasure)detailMeasure.textContent=variant.label||p.measure;
-  const specs=$('#details-content [data-product-specs]');if(specs){const selectedSpecs=(variant.specs||[]).slice(0,2);specs.innerHTML=selectedSpecs.map(spec=>`<li>${spec}</li>`).join('');specs.hidden=!selectedSpecs.length;}
+  const view=pageProduct?$('.product-page'):$('#details-content');
+  const detailImage=view.querySelector('.product-photo img');
+  if((pageProduct||details.open)&&detailImage){detailImage.src=`assets/${variant.image||p.image}.webp`;detailImage.alt=`${p.name} ${p.brand} ${variant.label}`;}
+  const detailMeasure=view.querySelector('[data-selected-measure]');if(detailMeasure)detailMeasure.textContent=variant.label||p.measure;
+  const specs=view.querySelector('[data-product-specs]');if(specs){const selectedSpecs=(variant.specs||[]).slice(0,2);specs.innerHTML=selectedSpecs.map(spec=>`<li>${spec}</li>`).join('');specs.hidden=!selectedSpecs.length;}
+  if(pageProduct)document.querySelectorAll('[data-ask]').forEach(link=>{link.href=askLink(p,variant);});
   document.querySelectorAll(`#products [data-variant="${id}"]`).forEach(field=>{const card=field.closest('.product-body')?.querySelector('.card-selected-measure strong');if(card)card.textContent=variant.label||p.measure;});
 });
-$('#search').addEventListener('input',e=>{
-  query=e.target.value;
-  // Nothing in the chosen category or brand: look in the whole catalog before giving up.
-  if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
-  render();
-});
-// On phones the results sit below the categories: the keyboard's search key closes it and goes to them.
-$('#search').addEventListener('keydown',e=>{
-  if(e.key!=='Enter'||!query.trim()) return;
-  e.target.blur();
-  $('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
-});
-$('#brand-filter').addEventListener('change',e=>{brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
-$('#clear-filters').onclick=()=>{category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
+if(onCatalog){
+  $('#search').addEventListener('input',e=>{
+    query=e.target.value;
+    // Nothing in the chosen category or brand: look in the whole catalog before giving up.
+    if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
+    render();
+  });
+  // On phones the results sit below the categories: the keyboard's search key closes it and goes to them.
+  $('#search').addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||!query.trim()) return;
+    e.target.blur();
+    $('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
+  });
+  $('#brand-filter').addEventListener('change',e=>{brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
+  $('#clear-filters').onclick=()=>{category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
+}
 $('#quote-toggle').onclick=openCart;$('#quote-access').onclick=openCart;
 [details,cartDialog].forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d);}}));
 [details,cartDialog].forEach(d=>d.addEventListener('cancel',e=>{e.preventDefault();closeDialog(d);}));
-$('#year').textContent=new Date().getFullYear();render();const initialParams=new URLSearchParams(window.location.search),initialProduct=initialParams.get('produto');if(initialProduct&&productById(initialProduct)){const initialVariant=initialParams.get('modelo');if(initialVariant&&productById(initialProduct).variants.some(v=>v.id===initialVariant))selections[initialProduct]=initialVariant;showDetails(initialProduct);}
+$('#year').textContent=new Date().getFullYear();
+const initialParams=new URLSearchParams(window.location.search),initialVariant=initialParams.get('modelo');
+if(onCatalog){
+  render();
+  const initialProduct=productById(initialParams.get('produto'));
+  if(initialProduct){if(initialProduct.variants.some(v=>v.id===initialVariant))selections[initialProduct.id]=initialVariant;showDetails(initialProduct.id);}
+}else{
+  updateCartIndicators();updateProductAddButtons();
+  const field=$('.product-page [data-variant]');
+  if(field&&pageProduct.variants.some(v=>v.id===initialVariant)){field.value=initialVariant;field.dispatchEvent(new Event('change',{bubbles:true}));}
+  // A product that was renamed or removed: its old address still carries the words.
+  const lost=$('#lost-products');
+  if(lost){
+    const words=tokens(location.pathname).filter(word=>word!=='produto');
+    const near=products.map(p=>({p,hits:words.filter(word=>searchWords.get(p.id).names.some(name=>sameWord(name,word))).length})).filter(item=>item.hits>0&&item.hits*2>=words.length).sort((a,b)=>b.hits-a.hits).slice(0,4);
+    lost.hidden=!near.length;lost.querySelector('.related-grid').innerHTML=near.map(item=>productLinkCard(item.p)).join('');
+  }
+}
 
 // Cycle through a few catalog products in the opening feature, using the same product detail dialog.
 const heroSlides=[

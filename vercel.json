@@ -1,1 +1,1 @@
-{"framework":null,"buildCommand":null,"outputDirectory":"."}
+{"framework":null,"installCommand":"","buildCommand":"node ferramentas/gerar-paginas.js","outputDirectory":"."}
