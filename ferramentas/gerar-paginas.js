@@ -31,7 +31,7 @@ const {products, normalize, tokens, relatedProducts, siteUrl, productPath, produ
 
 // Header, footer, cart and versions come from the home page, so a change there reaches every page.
 const home = read('index.html');
-const top = cut(home, '<body>', '<main>').replaceAll('href="#"', 'href="/"').replace('href="#catalogo"', 'href="/#catalogo"');
+const top = cut(home, '<body>', '<main>').replaceAll('href="#"', 'href="/"').replaceAll('href="#catalogo"', 'href="/#catalogo"');
 const bottom = cut(home, '</main>', '</body>').replaceAll('href="#"', 'href="/"');
 const stylesheet = home.match(/<link rel="stylesheet"[^>]*>/)[0];
 // The label comes after the photo inside each category button.
@@ -63,7 +63,7 @@ ${address === null ? '' : `<link rel="canonical" href="${url}">
 <meta name="twitter:card" content="summary_large_image">
 `}${stylesheet}${structured ? `\n<script type="application/ld+json">${JSON.stringify(structured).replace(/</g, '\\u003c')}</script>` : ''}
 </head>
-<body${body}>${top.replace('href="#contato"', `href="${address || '/'}#contato"`)}${main}
+<body${body}>${top.replaceAll('href="#contato"', `href="${address || '/'}#contato"`)}${main}
 ${footer.trim()}
 </body></html>
 `;

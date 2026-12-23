@@ -229,6 +229,23 @@ try {
   }
 } catch {}
 for (const p of products) selections[p.id] = p.variants[0].id;
+const favoritesKey = 'brasil-soldas-favoritos';
+let favorites = new Set(), favoritesOnly = false;
+try { favorites = new Set(JSON.parse(localStorage.getItem(favoritesKey) || '[]').filter(id => productById(id))); } catch {}
+const heartButton = p => `<button class="favorite" data-favorite="${p.id}" aria-pressed="${favorites.has(p.id)}" aria-label="Favoritar ${p.name}"><span class="heart" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 20.7 4.2 13a5.2 5.2 0 0 1 7.3-7.4l.5.5.5-.5a5.2 5.2 0 0 1 7.3 7.4z"/></svg></span></button>`;
+function toggleFavorite(button) {
+  const id = button.dataset.favorite, on = !favorites.has(id);
+  if (on) favorites.add(id); else favorites.delete(id);
+  try { localStorage.setItem(favoritesKey, JSON.stringify([...favorites])); } catch {}
+  button.setAttribute('aria-pressed', String(on));
+  button.classList.toggle('pouring', on);
+  $('#fav-only').hidden = !favorites.size;
+  if (favoritesOnly) { if (!favorites.size) showFavorites(false); else render(); }
+}
+function showFavorites(on) {
+  favoritesOnly = on; query = ''; $('#search').value = ''; brandFilter = 'Todos'; brandSelect.value = 'Todos'; category = on ? 'Todos' : 'Destaques';
+  render(); animateCatalog();
+}
 const photo = (p, large = false, variant = null) => p.family
   ? `<div class="product-photo family-visual"><strong>${p.visualTitle}</strong></div>`
   : `<div class="product-photo clean"><img src="assets/${variant?.image||p.image}${large?'':'-card'}.webp" alt="${p.name} ${p.brand}${variant?' '+variant.label:''}" width="560" height="373" loading="lazy" decoding="async"></div>`;
@@ -258,6 +275,7 @@ function updateCartIndicators(){
 }
 function updateProductAddButtons(){
   document.querySelectorAll('[data-add]').forEach(button=>{
+    if(button.classList.contains('adding'))return;
     const hasProduct=countFor(button.dataset.add)>0;
     button.classList.toggle('added',hasProduct);
     button.textContent=hasProduct?'Adicionar mais':button.classList.contains('add-product')?'Adicionar':'Adicionar ao orçamento';
@@ -303,7 +321,7 @@ function findProducts(text) {
   const rank = p => has(p, 'title', same) ? 1 + same(searchWords.get(p.id).title[0], terms[0]) : 0;
   return found.sort((a, b) => rank(b) - rank(a));
 }
-const visibleProducts = () => catalogProducts(category, query).filter(p=>brandFilter==='Todos'||p.brand===brandFilter);
+const visibleProducts = () => catalogProducts(category, query).filter(p=>(brandFilter==='Todos'||p.brand===brandFilter)&&(!favoritesOnly||favorites.has(p.id)));
 const scrollMotionAllowed=!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window;
 let scrollRevealObserver;
 function updateScrollReveals(){
@@ -329,22 +347,23 @@ function updateScrollReveals(){
 function render() {
   const filtered = visibleProducts();
   const isBrandHome=category==='Destaques'&&!query.trim()&&brandFilter==='Todos';
+  $('#fav-only').hidden=!favorites.size;$('#fav-only').setAttribute('aria-checked',String(favoritesOnly));
   $('#products').classList.toggle('brand-home',isBrandHome);
   // The opening has its own search box: the one in the catalog shows up once there are results to refine.
   $('.catalog-search-fields').classList.toggle('at-home',isBrandHome);
   if(document.activeElement!==$('#hero-search'))$('#hero-search').value=query;
-  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span></div><h3><a class="product-name" href="${productPath(p)}" data-details="${p.id}">${p.name}</a></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}" aria-label="Adicionar ${p.name} ao orçamento">${countFor(p.id)?'Adicionar mais':'Adicionar'}</button></div></article>`}).join('');
+  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;return `<article class="product-card">${heartButton(p)}<button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span></div><h3><a class="product-name" href="${productPath(p)}" data-details="${p.id}">${p.name}</a></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}" aria-label="Adicionar ${p.name} ao orçamento">${countFor(p.id)?'Adicionar mais':'Adicionar'}</button></div></article>`}).join('');
   const feature=$('#esab-feature');
   feature.hidden=true;feature.innerHTML='';
   $('#brand-back').hidden=isBrandHome||brandFilter==='Todos';
   document.querySelectorAll('[data-category]').forEach(button=>{const key=button.dataset.category;const count=key==='Todos'?products.length:products.filter(p=>p.category===key).length;let badge=button.querySelector('.filter-count');if(!badge){badge=document.createElement('span');badge.className='filter-count';button.append(badge)}badge.textContent=String(count);});
-  $('#result-count').textContent = isBrandHome ? 'Escolha uma marca para ver os produtos' : `${filtered.length} ${filtered.length===1?'produto':'produtos'}${similarResults&&filtered.length?` parecido${filtered.length===1?'':'s'} com “${query.trim()}”`:''}${brandFilter!=='Todos'?' · '+brandFilter:''}`;
+  $('#result-count').textContent = isBrandHome ? 'Escolha uma marca para ver os produtos' : `${filtered.length} ${filtered.length===1?'produto':'produtos'}${similarResults&&filtered.length?` parecido${filtered.length===1?'':'s'} com “${query.trim()}”`:''}${brandFilter!=='Todos'?' · '+brandFilter:''}${favoritesOnly?(filtered.length===1?' favorito':' favoritos'):''}`;
   $('#empty').hidden = isBrandHome || (filtered.length > 0 && !looseResults);
   $('#empty h3').textContent = filtered.length ? 'Não é o que procura?' : brandFilter==='Todos' ? 'Não achei no site' : `Não achei na marca ${brandFilter}`;
   const wanted = query.trim().slice(0,80)+(brandFilter==='Todos'?'':' '+brandFilter);
   $('#ask-product').href = 'https://wa.me/5598999653838?text='+encodeURIComponent(query.trim()?`Olá! Procurei por "${wanted}" no site e não encontrei. Vocês têm?`:'Olá! Procuro um produto que não encontrei no site. Podem me ajudar?');
   updateCartIndicators();
-  document.querySelectorAll('[data-category]').forEach(b=>{const active=b.dataset.category===category;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
+  document.querySelectorAll('[data-category]').forEach(b=>{const active=b.dataset.category===category&&!favoritesOnly;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
   updateScrollReveals();
 }
 const brandSelect=$('#brand-filter');
@@ -359,12 +378,22 @@ function save() {
 }
 let toastTimeout;
 function toast(text) {$('#toast').textContent=text;$('#toast').classList.add('visible');clearTimeout(toastTimeout);toastTimeout=setTimeout(()=>$('#toast').classList.remove('visible'),2400);}
-function add(id) {
+// The button becomes a progress bar, says it is done and goes back to being a button.
+function showAdding(button,after) {
+  if(reducedMotion.matches){after();return;}
+  clearTimeout(button.progress);button.classList.remove('adding','done');void button.offsetWidth;button.classList.add('adding');
+  button.progress=setTimeout(()=>{
+    button.classList.add('done');button.textContent='Adicionado';
+    button.progress=setTimeout(()=>{button.classList.remove('adding','done');updateProductAddButtons();after();},650);
+  },620);
+}
+function add(id,button) {
   const p = productById(id); if (!p) return;
   const variant = p.variants.find(v=>v.id===selections[id]) || p.variants[0];
   const key = keyFor(id,variant.id);
   cart[key] = Math.min((cart[key]||0)+1,99);
-  save();toast('Adicionado ao orçamento.');if(details.open)closeDialog(details);
+  showAdding(button,()=>{if(details.open&&details.contains(button))closeDialog(details);});
+  save();toast('Adicionado ao orçamento.');
 }
 function renderRelated(product) {
   const related = relatedProducts(product);
@@ -405,7 +434,7 @@ async function copyProductLink(id) {
 }
 function renderCart() {
   const list = Object.entries(cart).map(([key,quantity])=>({key,quantity,...resolveLine(key)}));
-  $('#cart-items').innerHTML=list.length?list.map(({key,quantity,product:p,variant})=>`<div class="cart-item">${photo(p)}<div><h3>${p.name}</h3>${p.variants.length>1?`<label class="cart-variant-picker">Modelo<select data-cart-variant="${p.id}" data-current-key="${key}" aria-label="Alterar modelo de ${p.name}">${p.variants.map(v=>`<option value="${v.id}" ${v.id===variant.id?'selected':''}>${v.label}</option>`).join('')}</select></label>`:`<p class="cart-variant">${variant.label}</p>`}<div class="quantity"><button class="quantity-step" data-minus="${key}" aria-label="Diminuir quantidade de ${p.name}, ${variant.label}" title="Diminuir quantidade">−</button><span aria-label="Quantidade">${quantity}</span><button class="quantity-step" data-plus="${key}" aria-label="Aumentar quantidade de ${p.name}, ${variant.label}" title="Aumentar quantidade">+</button><button class="remove" data-remove="${key}">Remover</button></div></div></div>`).join(''):'<p class="cart-empty">Adicione produtos do catálogo para solicitar um orçamento.</p>';
+  $('#cart-items').innerHTML=list.length?list.map(({key,quantity,product:p,variant})=>`<div class="cart-item">${photo(p)}<div><h3>${p.name}</h3>${p.variants.length>1?`<label class="cart-variant-picker">Modelo<select data-cart-variant="${p.id}" data-current-key="${key}" aria-label="Alterar modelo de ${p.name}">${p.variants.map(v=>`<option value="${v.id}" ${v.id===variant.id?'selected':''}>${v.label}</option>`).join('')}</select></label>`:`<p class="cart-variant">${variant.label}</p>`}<div class="quantity"><button class="quantity-step" data-minus="${key}" ${quantity===1?'disabled':''} aria-label="Diminuir quantidade de ${p.name}, ${variant.label}" title="Diminuir quantidade">−</button><span aria-label="Quantidade">${quantity}</span><button class="quantity-step" data-plus="${key}" aria-label="Aumentar quantidade de ${p.name}, ${variant.label}" title="Aumentar quantidade">+</button><button class="remove" data-remove="${key}" aria-label="Remover ${p.name}, ${variant.label}">Segure para remover</button></div></div></div>`).join(''):'<p class="cart-empty">Adicione produtos do catálogo para solicitar um orçamento.</p>';
   const message='Olá, Brasil Soldas! Gostaria de um orçamento:\n\n'+list.map(({quantity,product:p,variant})=>`${quantity}x ${p.name} — ${variant.label}${p.brand==='Sob consulta'?'':' ('+p.brand+')'}`).join('\n')+'\n\nPodem confirmar os valores e a disponibilidade?';
   $('#send-quote').href='https://wa.me/5598999653838?text='+encodeURIComponent(message);
   $('#send-quote').hidden=!list.length;
@@ -422,6 +451,13 @@ function closeDialog(dialog) {
     {opacity:0, transform:dialog.id==='cart'?'translateX(12px)':'translateY(8px)'}
   ], {duration:130, easing:'cubic-bezier(.4,0,1,1)'});
   animation.finished.catch(()=>{}).then(()=>{dialog.close();closingDialogs.delete(dialog);});
+}
+function searchFor(text) {
+  query=text;
+  if(favoritesOnly){favoritesOnly=false;category='Destaques';}
+  // Nothing in the chosen category or brand: look in the whole catalog before giving up.
+  if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
+  render();
 }
 const goToResults=()=>$('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
 function animateCatalog() {
@@ -453,15 +489,16 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('button,a[data-details]');if(!b)return;
   // A product name is a real link to its page; a plain click keeps the quick view.
   if(b.tagName==='A'){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();}
-  if(b.dataset.brandCard){brandFilter=b.dataset.brandCard;category='Todos';brandSelect.value=brandFilter;query='';$('#search').value='';render();animateCatalog();}
-  if(b.dataset.brandBack){category='Destaques';brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
-  if(b.dataset.category){category=b.dataset.category;brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();if(window.matchMedia('(max-width:760px)').matches)goToResults();}
+  if(b.dataset.brandCard){favoritesOnly=false;brandFilter=b.dataset.brandCard;category='Todos';brandSelect.value=brandFilter;query='';$('#search').value='';render();animateCatalog();}
+  if(b.dataset.brandBack){favoritesOnly=false;category='Destaques';brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
+  if(b.dataset.category){favoritesOnly=false;category=b.dataset.category;brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();if(window.matchMedia('(max-width:760px)').matches)goToResults();}
   if(b.dataset.details)showDetails(b.dataset.details);
   if(b.dataset.copyProduct)copyProductLink(b.dataset.copyProduct);
-  if(b.dataset.add)add(b.dataset.add);
+  if(b.dataset.add)add(b.dataset.add,b);
+  if(b.dataset.favorite)toggleFavorite(b);
+  if(b.id==='fav-only')showFavorites(!favoritesOnly);
   if(b.dataset.plus&&cart[b.dataset.plus]){cart[b.dataset.plus]=Math.min(cart[b.dataset.plus]+1,99);save();}
   if(b.dataset.minus&&cart[b.dataset.minus]){if(cart[b.dataset.minus]>1)cart[b.dataset.minus]--;else delete cart[b.dataset.minus];save();}
-  if(b.dataset.remove)removeCartItem(b);
   if(b.classList.contains('close'))closeDialog(b.closest('dialog'));
 });
 document.addEventListener('change',e=>{
@@ -481,12 +518,6 @@ document.addEventListener('change',e=>{
   document.querySelectorAll(`#products [data-variant="${id}"]`).forEach(field=>{const card=field.closest('.product-body')?.querySelector('.card-selected-measure strong');if(card)card.textContent=variant.label||p.measure;});
 });
 if(onCatalog){
-  const searchFor=text=>{
-    query=text;
-    // Nothing in the chosen category or brand: look in the whole catalog before giving up.
-    if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
-    render();
-  };
   $('#search').addEventListener('input',e=>searchFor(e.target.value));
   $('#hero-search').addEventListener('input',e=>{$('#search').value=e.target.value;searchFor(e.target.value);});
   // On phones the results sit below the categories: the keyboard's search key closes it and goes to them.
@@ -500,8 +531,8 @@ if(onCatalog){
     $('#hero-search').blur();
     if(query.trim())goToResults();else $('#hero-search').focus();
   });
-  $('#brand-filter').addEventListener('change',e=>{brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
-  $('#clear-filters').onclick=()=>{category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
+  $('#brand-filter').addEventListener('change',e=>{favoritesOnly=false;brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
+  $('#clear-filters').onclick=()=>{favoritesOnly=false;category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
 }
 $('#quote-toggle').onclick=openCart;$('#quote-access').onclick=openCart;
 [details,cartDialog].forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeDialog(d);}}));
@@ -510,6 +541,9 @@ $('#year').textContent=new Date().getFullYear();
 const initialParams=new URLSearchParams(window.location.search),initialVariant=initialParams.get('modelo');
 if(onCatalog){
   render();
+  // The magnifier on the other pages brings its words here.
+  const wantedSearch=(initialParams.get('busca')||'').slice(0,80);
+  if(wantedSearch.trim()){$('#search').value=wantedSearch;searchFor(wantedSearch);window.addEventListener('load',goToResults,{once:true});}
   const initialProduct=productById(initialParams.get('produto'));
   if(initialProduct){if(initialProduct.variants.some(v=>v.id===initialVariant))selections[initialProduct.id]=initialVariant;showDetails(initialProduct.id);}
 }else{
