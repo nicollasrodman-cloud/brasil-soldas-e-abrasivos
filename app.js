@@ -260,7 +260,7 @@ function updateProductAddButtons(){
   document.querySelectorAll('[data-add]').forEach(button=>{
     const hasProduct=countFor(button.dataset.add)>0;
     button.classList.toggle('added',hasProduct);
-    button.textContent=hasProduct?'Adicionar mais':'Adicionar ao orçamento';
+    button.textContent=hasProduct?'Adicionar mais':button.classList.contains('add-product')?'Adicionar':'Adicionar ao orçamento';
   });
 }
 // Brand names as customers often write them.
@@ -330,7 +330,10 @@ function render() {
   const filtered = visibleProducts();
   const isBrandHome=category==='Destaques'&&!query.trim()&&brandFilter==='Todos';
   $('#products').classList.toggle('brand-home',isBrandHome);
-  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;const categoryLabel=p.brand==='Bosch'?'Máquinas Bosch':p.category;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span><span>${categoryLabel}</span></div><h3><a class="product-name" href="${productPath(p)}" data-details="${p.id}">${p.name}</a></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}">${countFor(p.id)?'Adicionar mais':'Adicionar ao orçamento'}</button></div></article>`}).join('');
+  // The opening has its own search box: the one in the catalog shows up once there are results to refine.
+  $('.catalog-search-fields').classList.toggle('at-home',isBrandHome);
+  if(document.activeElement!==$('#hero-search'))$('#hero-search').value=query;
+  $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span></div><h3><a class="product-name" href="${productPath(p)}" data-details="${p.id}">${p.name}</a></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}" aria-label="Adicionar ${p.name} ao orçamento">${countFor(p.id)?'Adicionar mais':'Adicionar'}</button></div></article>`}).join('');
   const feature=$('#esab-feature');
   feature.hidden=true;feature.innerHTML='';
   $('#brand-back').hidden=isBrandHome||brandFilter==='Todos';
@@ -420,6 +423,7 @@ function closeDialog(dialog) {
   ], {duration:130, easing:'cubic-bezier(.4,0,1,1)'});
   animation.finished.catch(()=>{}).then(()=>{dialog.close();closingDialogs.delete(dialog);});
 }
+const goToResults=()=>$('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
 function animateCatalog() {
   if (reducedMotion.matches) return;
   const grid = $('#products');
@@ -451,7 +455,7 @@ document.addEventListener('click',e=>{
   if(b.tagName==='A'){if(e.ctrlKey||e.metaKey||e.shiftKey)return;e.preventDefault();}
   if(b.dataset.brandCard){brandFilter=b.dataset.brandCard;category='Todos';brandSelect.value=brandFilter;query='';$('#search').value='';render();animateCatalog();}
   if(b.dataset.brandBack){category='Destaques';brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
-  if(b.dataset.category){category=b.dataset.category;brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();}
+  if(b.dataset.category){category=b.dataset.category;brandFilter='Todos';brandSelect.value='Todos';query='';$('#search').value='';render();animateCatalog();if(window.matchMedia('(max-width:760px)').matches)goToResults();}
   if(b.dataset.details)showDetails(b.dataset.details);
   if(b.dataset.copyProduct)copyProductLink(b.dataset.copyProduct);
   if(b.dataset.add)add(b.dataset.add);
@@ -477,17 +481,24 @@ document.addEventListener('change',e=>{
   document.querySelectorAll(`#products [data-variant="${id}"]`).forEach(field=>{const card=field.closest('.product-body')?.querySelector('.card-selected-measure strong');if(card)card.textContent=variant.label||p.measure;});
 });
 if(onCatalog){
-  $('#search').addEventListener('input',e=>{
-    query=e.target.value;
+  const searchFor=text=>{
+    query=text;
     // Nothing in the chosen category or brand: look in the whole catalog before giving up.
     if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
     render();
-  });
+  };
+  $('#search').addEventListener('input',e=>searchFor(e.target.value));
+  $('#hero-search').addEventListener('input',e=>{$('#search').value=e.target.value;searchFor(e.target.value);});
   // On phones the results sit below the categories: the keyboard's search key closes it and goes to them.
   $('#search').addEventListener('keydown',e=>{
     if(e.key!=='Enter'||!query.trim()) return;
     e.target.blur();
-    $('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
+    goToResults();
+  });
+  $('#hero-search-form').addEventListener('submit',e=>{
+    e.preventDefault();
+    $('#hero-search').blur();
+    if(query.trim())goToResults();else $('#hero-search').focus();
   });
   $('#brand-filter').addEventListener('change',e=>{brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
   $('#clear-filters').onclick=()=>{category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
@@ -516,8 +527,8 @@ if(onCatalog){
 
 // Cycle through a few catalog products in the opening feature, using the same product detail dialog.
 const heroSlides=[
-  {id:'arame',image:'assets/arame.webp',alt:'Arame tubular ESAB OK Tubrod 71'},
-  {id:'esab18-25',image:'assets/hero-esab18-cutout.webp',alt:'Eletrodo ESAB 18 E7018'},
+  {id:'bantamplus',image:'assets/hero-bantam-cutout.webp',alt:'Transformadora de solda ESAB Bantam Plus'},
+  {id:'compressores',image:'assets/hero-compressor-cutout.webp',alt:'Compressor de ar Chiaperini azul'},
   {id:'gsh27vc',image:'assets/hero-bosch-cutout.webp',alt:'Martelo demolidor Bosch GSH 27 VC Professional'}
 ].filter(slide=>productById(slide.id));
 const heroArt=document.querySelector('.hero-art');

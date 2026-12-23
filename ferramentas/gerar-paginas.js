@@ -34,7 +34,9 @@ const home = read('index.html');
 const top = cut(home, '<body>', '<main>').replaceAll('href="#"', 'href="/"').replace('href="#catalogo"', 'href="/#catalogo"');
 const bottom = cut(home, '</main>', '</body>').replaceAll('href="#"', 'href="/"');
 const stylesheet = home.match(/<link rel="stylesheet"[^>]*>/)[0];
-const categories = [...home.matchAll(/data-category="([^"]+)">([^<]+)</g)].map(([, key, label]) => ({key, label})).filter(c => c.key !== 'Todos');
+// The label comes after the photo inside each category button.
+const categories = [...home.matchAll(/data-category="([^"]+)">(?:<span class="filter-photo.*?<\/span>)?([^<]+)</g)].map(([, key, label]) => ({key, label})).filter(c => c.key !== 'Todos');
+if (!categories.length) throw new Error('Nenhuma categoria encontrada no index.html');
 const categoryLabel = p => categories.find(c => c.key === p.category)?.label || p.category;
 
 function page({address, title, description, image = 'assets/compartilhar.jpg', imageAlt = 'Brasil Soldas e Abrasivos', heading = title, body = '', main, robots = 'index,follow,max-image-preview:large', trail, footer = bottom}) {
