@@ -69,25 +69,44 @@ document.addEventListener('contextmenu', e => { if (e.target.closest?.('[data-re
 // Screen readers press without holding: their click arrives with no pointer or key before it.
 document.addEventListener('click', e => { const button = e.target.closest('[data-remove]'); if (button && Date.now() - holdInput > 3000) removeCartItem(button); });
 
-// Magnet: with a mouse, the button leans towards the pointer.
-const magnets = [...document.querySelectorAll('.whatsapp-fixed,.hero-product button,#quote-toggle,.hero-search button')];
-let magnetFrame = 0;
-document.addEventListener('pointermove', e => {
-  if (e.pointerType !== 'mouse' || magnetFrame || !finePointer.matches || reducedMotion.matches) return;
-  magnetFrame = requestAnimationFrame(() => {
-    magnetFrame = 0;
-    for (const button of magnets) {
-      const r = button.getBoundingClientRect(), pull = button.pull || [0, 0];
-      const x = e.clientX - (r.left - pull[0] + r.width / 2), y = e.clientY - (r.top - pull[1] + r.height / 2);
-      const inside = button.closest('.hero-search'), reach = inside ? 14 : 60;
-      const near = r.width && !button.classList.contains('dragging') && Math.abs(x) < r.width / 2 + reach && Math.abs(y) < r.height / 2 + reach;
-      const most = inside ? 4 : 14, next = near ? [limit(x * .3, -most, most), limit(y * .3, -most, most)] : [0, 0];
-      if (!near && !button.pull) continue;
-      button.pull = near ? next : null;
-      button.style.translate = near ? `${next[0]}px ${next[1]}px` : '';
+// Magnet: with a mouse, the button leans towards the pointer. One light loop moves it and stops when it arrives;
+// positions are measured once per scroll or resize, never while the mouse moves.
+const magnets = [...document.querySelectorAll('.whatsapp-fixed,.hero-cta,#quote-toggle')].map(button => ({button, x: 0, y: 0, toX: 0, toY: 0}));
+let magnetFrame = 0, magnetTime = 0, magnetsMeasured = false;
+const forgetMagnets = () => { magnetsMeasured = false; };
+function measureMagnets() {
+  for (const magnet of magnets) {
+    const r = magnet.button.getBoundingClientRect();
+    magnet.width = r.width; magnet.height = r.height; magnet.midX = r.left - magnet.x + r.width / 2; magnet.midY = r.top - magnet.y + r.height / 2;
+  }
+  magnetsMeasured = true;
+}
+function moveMagnets(now) {
+  const step = 1 - Math.exp(-Math.min(now - magnetTime, 50) / 65); magnetTime = now;
+  let moving = false;
+  for (const magnet of magnets) {
+    if (magnet.x === magnet.toX && magnet.y === magnet.toY) continue;
+    magnet.x += (magnet.toX - magnet.x) * step; magnet.y += (magnet.toY - magnet.y) * step;
+    if (Math.abs(magnet.toX - magnet.x) + Math.abs(magnet.toY - magnet.y) < .15) { magnet.x = magnet.toX; magnet.y = magnet.toY; } else moving = true;
+    magnet.button.style.translate = magnet.x || magnet.y ? `${magnet.x.toFixed(2)}px ${magnet.y.toFixed(2)}px` : '';
+  }
+  magnetFrame = moving ? requestAnimationFrame(moveMagnets) : 0;
+}
+if (finePointer.matches && !reducedMotion.matches) {
+  document.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse') return;
+    if (!magnetsMeasured) measureMagnets();
+    let changed = false;
+    for (const magnet of magnets) {
+      const x = e.clientX - magnet.midX, y = e.clientY - magnet.midY, reach = 60, most = 14;
+      const near = magnet.width && !magnet.button.classList.contains('dragging') && Math.abs(x) < magnet.width / 2 + reach && Math.abs(y) < magnet.height / 2 + reach;
+      const toX = near ? limit(x * .3, -most, most) : 0, toY = near ? limit(y * .3, -most, most) : 0;
+      if (toX !== magnet.toX || toY !== magnet.toY) { magnet.toX = toX; magnet.toY = toY; changed = true; }
     }
-  });
-});
+    if (changed && !magnetFrame) { magnetTime = performance.now(); magnetFrame = requestAnimationFrame(moveMagnets); }
+  }, {passive: true});
+  for (const type of ['scroll', 'resize', 'transitionend', 'click']) window.addEventListener(type, forgetMagnets, {passive: true, capture: true});
+}
 
 // Loading that turns into content: the shine only shows for photos that really take a moment.
 const seenPhotos = new Set();
@@ -170,7 +189,7 @@ if (balloon) {
   });
   window.addEventListener('pointermove', e => {
     if (!drag || e.pointerId !== drag.id) return;
-    if (!moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; moved = true; balloon.setPointerCapture(drag.id); balloon.classList.add('dragging'); balloon.style.translate = ''; balloon.pull = null; }
+    if (!moved) { if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 7) return; moved = true; balloon.setPointerCapture(drag.id); balloon.classList.add('dragging'); }
     const speed = (e.clientX - drag.last) / Math.max(e.timeStamp - drag.time, 1);
     drag.tilt += (limit(speed * 26, -32, 32) - drag.tilt) * .35; drag.last = e.clientX; drag.time = e.timeStamp;
     clearTimeout(drag.calm); drag.calm = setTimeout(() => { balloon.style.rotate = '0deg'; if (drag) drag.tilt = 0; }, 70);
