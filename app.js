@@ -163,8 +163,7 @@ for (const product of products) {
 // Segments are customer-defined: change them only on explicit request.
 function catalogProducts(category, query) {
   if (category === 'Destaques' && !query.trim()) return [];
-  return products.filter(p => (category === 'Destaques' || category === 'Todos' || p.category === category)
-    && matches(p));
+  return findProducts(query).filter(p => category === 'Destaques' || category === 'Todos' || p.category === category);
 }
 const $ = s => document.querySelector(s);
 const details = $('#details'), cartDialog = $('#cart');
@@ -209,9 +208,9 @@ const cardBrand = p => p.brand === 'Bosch'
     ? '<img class="card-brand-logo chiaperini-logo" src="https://file-chiaperini.s3.amazonaws.com/chiaperini_logo.png" alt="Chiaperini" loading="lazy" decoding="async">'
     : p.brand === 'Sob consulta' ? 'Marca sob consulta' : p.brand;
 const brandEntries = [
-  {name:'Bosch',logo:'assets/brands/bosch.svg',image:'assets/brand-card-bosch.jpg',prompt:'Procura por produtos da Bosch?'},
-  {name:'ESAB',logo:'assets/brands/esab.webp',image:'assets/brand-card-esab.jpg',prompt:'Procura por produtos da ESAB?'},
-  {name:'Chiaperini',logo:'https://file-chiaperini.s3.amazonaws.com/chiaperini_logo.png',image:'assets/brand-card-chiaperini.jpg',prompt:'Procura por produtos da Chiaperini?'}
+  {name:'Bosch',logo:'assets/brands/bosch.svg',image:'assets/brand-card-bosch.webp',prompt:'Procura por produtos da Bosch?'},
+  {name:'ESAB',logo:'assets/brands/esab.webp',image:'assets/brand-card-esab.webp',prompt:'Procura por produtos da ESAB?'},
+  {name:'Chiaperini',logo:'https://file-chiaperini.s3.amazonaws.com/chiaperini_logo.png',image:'assets/brand-card-chiaperini.webp',prompt:'Procura por produtos da Chiaperini?'}
 ];
 function renderBrandCards(){return brandEntries.map(brand=>`<button class="brand-entry" data-brand-card="${brand.name}" aria-label="${brand.prompt}"><span class="brand-entry-image"><img src="${brand.image}" alt="Produtos da marca ${brand.name}" loading="lazy" decoding="async"></span><span class="brand-entry-copy"><span class="brand-entry-logo"><img src="${brand.logo}" alt="Logo ${brand.name}" loading="lazy" decoding="async"></span><strong>${brand.prompt}</strong><span class="brand-entry-action">Ver produtos <span aria-hidden="true">→</span></span></span></button>`).join('');}
 function variantField(p, scope) {
@@ -235,12 +234,49 @@ function updateProductAddButtons(){
   });
 }
 function normalize(text) {return text.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
-function tokens(text) {return normalize(text).split(/\s+/).filter(t=>t && !['de','do','da','para','o','a','os','as','e'].includes(t));}
-function matches(p) {
-  const variantTerms = (p.variants||[]).map(v=>v.label).join(' ');
-  const searchable = tokens([p.name,p.brand,p.category,p.subcategory||'',p.measure,p.application,p.aliases,variantTerms].join(' '));
-  return tokens(query).every(term=>searchable.some(word=>word.startsWith(term)));
+// "220v" and "2,5mm" read the same as "220 V" and "2,5 mm".
+function tokens(text) {return normalize(text).replace(/(\d)(mm|cm|kg|hp|tf|[vwltm])\b/g,'$1 $2').split(/\s+/).filter(t=>t && !['de','do','da','para','o','a','os','as','e'].includes(t));}
+// Brand names as customers often write them.
+const brandSpellings = {Bosch:'boch bosh', ESAB:'ezab', Chiaperini:'xiaperini', Vonder:'wonder'};
+const searchWords = new Map(products.map(p => {
+  const names = tokens([p.name,p.brand,brandSpellings[p.brand]||'',p.category,p.subcategory||'',p.measure,p.application,p.aliases,...p.variants.map(v=>v.label)].join(' '));
+  return [p.id, {title:tokens(p.name), names, all:names.concat(tokens([p.description,...p.specs,...p.variants.flatMap(v=>v.specs||[])].join(' ')))}];
+}));
+// Customers type "7018" and "eletrodos"; the catalog says "E7018" and "Eletrodo".
+function sameWord(word, term) {
+  const singular = term.length > 3 ? term.replace(/([rnz])es$|s$/,'$1') : term;
+  return word.startsWith(singular) || (/^\d{3}/.test(term) && word.replace(/^[a-z]+/,'').startsWith(term));
 }
+// Accepts one wrong letter ("esmeriladeira"), or two in longer words ("massarico").
+function similarWord(word, term) {
+  if (sameWord(word, term)) return true;
+  if (term.length < 6 || /\d/.test(term) || word[0] !== term[0]) return false;
+  let row = Array.from({length:word.length+1}, (_, j) => j);
+  for (let i = 1; i <= term.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= word.length; j++) next[j] = Math.min(row[j]+1, next[j-1]+1, row[j-1]+(term[i-1]===word[j-1]?0:1));
+    row = next;
+  }
+  return Math.min(...row) <= (term.length < 9 ? 1 : 2);
+}
+// Names and keywords first, then descriptions, then near spellings: only empty when nothing comes close.
+let looseResults = false, similarResults = false;
+function findProducts(text) {
+  const terms = tokens(text);
+  const has = (p, field, same) => terms.every(term => searchWords.get(p.id)[field].some(word => same(word, term)));
+  const search = (field, same) => products.filter(p => has(p, field, same));
+  let found = search('names', sameWord);
+  looseResults = !found.length;
+  if (looseResults) found = search('all', sameWord);
+  similarResults = !found.length;
+  if (similarResults) found = search('names', similarWord);
+  if (!terms.length) return found;
+  // "eletrodos" lists the electrodes before the "Capa de Eletrodo".
+  const same = similarResults ? similarWord : sameWord;
+  const rank = p => has(p, 'title', same) ? 1 + same(searchWords.get(p.id).title[0], terms[0]) : 0;
+  return found.sort((a, b) => rank(b) - rank(a));
+}
+const visibleProducts = () => catalogProducts(category, query).filter(p=>brandFilter==='Todos'||p.brand===brandFilter);
 const scrollMotionAllowed=!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver' in window;
 let scrollRevealObserver;
 function updateScrollReveals(){
@@ -264,7 +300,7 @@ function updateScrollReveals(){
   window.setTimeout(()=>targets.forEach(element=>element.classList.add('is-visible')),1800);
 }
 function render() {
-  const filtered = catalogProducts(category, query).filter(p=>brandFilter==='Todos'||p.brand===brandFilter);
+  const filtered = visibleProducts();
   const isBrandHome=category==='Destaques'&&!query.trim()&&brandFilter==='Todos';
   $('#products').classList.toggle('brand-home',isBrandHome);
   $('#products').innerHTML = isBrandHome ? renderBrandCards() : filtered.map(p=>{const selected=p.variants.find(v=>v.id===selections[p.id])||p.variants[0];const choice=p.variants.length>1?variantField(p,'card'):`<p class="card-selected-measure"><span>${p.measureLabel||'Modelo'}</span><strong>${selected.label||p.measure}</strong></p>`;const categoryLabel=p.brand==='Bosch'?'Máquinas Bosch':p.category;return `<article class="product-card"><button class="product-image" data-details="${p.id}" aria-label="Ver detalhes de ${p.name}">${photo(p,false,selected)}</button><div class="product-body"><div class="product-meta"><span class="card-brand">${cardBrand(p)}</span><span>${categoryLabel}</span></div><h3><button class="product-name" data-details="${p.id}">${p.name}</button></h3>${choice}<button class="add-product ${countFor(p.id)?'added':''}" data-add="${p.id}">${countFor(p.id)?'Adicionar mais':'Adicionar ao orçamento'}</button></div></article>`}).join('');
@@ -272,8 +308,11 @@ function render() {
   feature.hidden=true;feature.innerHTML='';
   $('#brand-back').hidden=isBrandHome||brandFilter==='Todos';
   document.querySelectorAll('[data-category]').forEach(button=>{const key=button.dataset.category;const count=key==='Todos'?products.length:products.filter(p=>p.category===key).length;let badge=button.querySelector('.filter-count');if(!badge){badge=document.createElement('span');badge.className='filter-count';button.append(badge)}badge.textContent=String(count);});
-  $('#result-count').textContent = isBrandHome ? 'Escolha uma marca para ver os produtos' : `${filtered.length} ${filtered.length===1?'produto':'produtos'}${brandFilter!=='Todos'?' · '+brandFilter:''}`;
-  $('#empty').hidden = isBrandHome || filtered.length > 0;
+  $('#result-count').textContent = isBrandHome ? 'Escolha uma marca para ver os produtos' : `${filtered.length} ${filtered.length===1?'produto':'produtos'}${similarResults&&filtered.length?` parecido${filtered.length===1?'':'s'} com “${query.trim()}”`:''}${brandFilter!=='Todos'?' · '+brandFilter:''}`;
+  $('#empty').hidden = isBrandHome || (filtered.length > 0 && !looseResults);
+  $('#empty h3').textContent = filtered.length ? 'Não é o que procura?' : brandFilter==='Todos' ? 'Não achei no site' : `Não achei na marca ${brandFilter}`;
+  const wanted = query.trim().slice(0,80)+(brandFilter==='Todos'?'':' '+brandFilter);
+  $('#ask-product').href = 'https://wa.me/5598999653838?text='+encodeURIComponent(query.trim()?`Olá! Procurei por "${wanted}" no site e não encontrei. Vocês têm?`:'Olá! Procuro um produto que não encontrei no site. Podem me ajudar?');
   updateCartIndicators();
   document.querySelectorAll('[data-category]').forEach(b=>{const active=b.dataset.category===category;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',String(active));});
   updateScrollReveals();
@@ -426,7 +465,18 @@ document.addEventListener('change',e=>{
   const specs=$('#details-content [data-product-specs]');if(specs){const selectedSpecs=(variant.specs||[]).slice(0,2);specs.innerHTML=selectedSpecs.map(spec=>`<li>${spec}</li>`).join('');specs.hidden=!selectedSpecs.length;}
   document.querySelectorAll(`#products [data-variant="${id}"]`).forEach(field=>{const card=field.closest('.product-body')?.querySelector('.card-selected-measure strong');if(card)card.textContent=variant.label||p.measure;});
 });
-$('#search').addEventListener('input',e=>{query=e.target.value;render();});
+$('#search').addEventListener('input',e=>{
+  query=e.target.value;
+  // Nothing in the chosen category or brand: look in the whole catalog before giving up.
+  if(query.trim()&&!visibleProducts().length&&findProducts(query).length){category='Todos';brandFilter='Todos';brandSelect.value='Todos';}
+  render();
+});
+// On phones the results sit below the categories: the keyboard's search key closes it and goes to them.
+$('#search').addEventListener('keydown',e=>{
+  if(e.key!=='Enter'||!query.trim()) return;
+  e.target.blur();
+  $('.results-line').scrollIntoView({behavior:reducedMotion.matches?'auto':'smooth',block:'start'});
+});
 $('#brand-filter').addEventListener('change',e=>{brandFilter=e.target.value;if(brandFilter!=='Todos'&&category==='Destaques')category='Todos';render();});
 $('#clear-filters').onclick=()=>{category='Destaques';query='';brandFilter='Todos';$('#search').value='';$('#brand-filter').value='Todos';render();animateCatalog();};
 $('#quote-toggle').onclick=openCart;$('#quote-access').onclick=openCart;
@@ -437,8 +487,8 @@ $('#year').textContent=new Date().getFullYear();render();const initialParams=new
 // Cycle through a few catalog products in the opening feature, using the same product detail dialog.
 const heroSlides=[
   {id:'arame',image:'assets/arame.webp',alt:'Arame tubular ESAB OK Tubrod 71'},
-  {id:'esab18-25',image:'assets/hero-esab18-cutout.png',alt:'Eletrodo ESAB 18 E7018'},
-  {id:'gsh27vc',image:'assets/hero-bosch-cutout.png',alt:'Martelo demolidor Bosch GSH 27 VC Professional'}
+  {id:'esab18-25',image:'assets/hero-esab18-cutout.webp',alt:'Eletrodo ESAB 18 E7018'},
+  {id:'gsh27vc',image:'assets/hero-bosch-cutout.webp',alt:'Martelo demolidor Bosch GSH 27 VC Professional'}
 ].filter(slide=>productById(slide.id));
 const heroArt=document.querySelector('.hero-art');
 const heroImage=document.querySelector('.featured-image img');

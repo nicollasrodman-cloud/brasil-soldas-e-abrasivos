@@ -524,3 +524,6 @@ nav .active:after{bottom:18px}
 }
 
 .quote-toggle,.whatsapp-fixed{border-radius:14px}
+
+.empty-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:18px}
+#products:not(:empty)~.empty{margin-top:16px}
